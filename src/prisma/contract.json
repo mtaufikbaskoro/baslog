@@ -129,6 +129,13 @@
                   "kind": "scalar"
                 }
               },
+              "isFeatured": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "publishedAt": {
                 "nullable": true,
                 "type": {
@@ -216,6 +223,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isFeatured": {
+                  "column": "isFeatured"
                 },
                 "publishedAt": {
                   "column": "publishedAt"
@@ -485,6 +495,15 @@
                   },
                   "nullable": false
                 },
+                "isFeatured": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "publishedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -549,6 +568,15 @@
                   ],
                   "name": "Post_authorId_idx_e47547ed",
                   "prefix": "Post_authorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "isFeatured",
+                    "publishedAt"
+                  ],
+                  "name": "Post_isFeatured_publishedAt_idx_93dc1884",
+                  "prefix": "Post_isFeatured_publishedAt_idx",
                   "unique": false
                 },
                 {
@@ -722,7 +750,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6628e6ba7301bfd6e5561691d7160af991b5c9041035ed3803df8d5109c1350a"
+    "storageHash": "dc29245591afcf6e65327746987c5d682358bbcfedeb77db17e869473af63a79"
   },
   "execution": {
     "executionHash": "0ff7f5c55037616d53a67c7c581c1178658b41c7a674a85dd59fc3b8f9dd8a49",

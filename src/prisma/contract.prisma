@@ -17,6 +17,7 @@ model Post {
   excerpt       String?
   content       String?
   featuredImage String?
+  isFeatured    Boolean            @default(false)
   publishedAt   DateTime?
   author        User               @relation(fields: [authorId], references: [id])
   authorId      Int
@@ -26,6 +27,7 @@ model Post {
 
   @@index([authorId, createdAt])
   @@index([publishedAt])
+  @@index([isFeatured, publishedAt])
 }
 
 model Category {

@@ -1,69 +1,111 @@
-import Image from "next/image";
+import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
+import { io } from "next/cache";
+import { Suspense } from "react";
+import { db } from "@/src/prisma/db";
+
+// Ubah isi objek ini untuk menyesuaikan identitas dan deskripsi blog.
+const site = {
+  name: "Baslog",
+  tagline: "Tentang semua yang sedang saya pikirkan",
+  announcement: "Kadang, lebih baik untuk mengingat daripada diingat.",
+  heroTitle: "Hidup baik,",
+  heroHighlight: "dimulai",
+  heroEnding: "dari hal sederhana.",
+  heroDescription: "Ruang kecil untuk cerita tentang keseharian, perjalanan, dan menemukan makna di antara keduanya.",
+  heroButton: "Baca cerita terbaru",
+  authorNote: "Ditulis dengan hati, dibaca dengan tenang",
+  featuredEmptyTitle: "Cerita pilihan berikutnya sedang disiapkan",
+  featuredEmptyDescription: "Artikel yang ditandai featured akan tampil di sini.",
+  articlesHeading: "Cerita terbaru",
+  articlesEmptyTitle: "Belum ada cerita yang terbit",
+  articlesEmptyDescription: "Cerita terbaru akan muncul di sini setelah dipublikasikan.",
+  aboutEyebrow: "Sedikit tentang Baslog",
+  aboutTitle: "Tempat singgah untuk pikiran yang",
+  aboutHighlight: "penuh.",
+  aboutDescription: "Kami percaya cerita yang baik tak harus selalu tentang hal besar. Kadang, satu momen kecil cukup untuk mengubah cara kita melihat hari.",
+  newsletterTitle: "Sedikit jeda di tengah ramainya minggu.",
+  newsletterDescription: "Tulisan pilihan, rekomendasi bacaan, dan hal-hal sederhana yang ingin kami bagikan. Setiap Minggu, langsung ke inbox-mu.",
+  copyright: "© 2026 Baslog. Dibuat dengan sepenuh hati.",
+};
+
+function Photo({ id, className = "" }: { id: string; className?: string }) {
+  return (
+    // Remote image URLs keep the editorial cards lightweight and need no image config.
+    <div
+      role="img"
+      aria-label="Foto editorial"
+      className={`bg-cover bg-center ${className}`}
+      style={{ backgroundImage: `url(https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=85)` }}
+    />
+  );
+}
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "long", year: "numeric" }).format(date).toUpperCase();
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <Suspense fallback={<main className="min-h-screen bg-[#f8f7f4]" aria-label="Memuat Baslog" />}>
+      <BlogContent />
+    </Suspense>
+  );
+}
+
+async function BlogContent() {
+  // Database runtime work can involve unstable values; keep it out of the prerendered shell.
+  await io();
+  const [featuredPost, latestPosts] = await Promise.all([
+    db.orm.public.Post.where((post) => post.isFeatured.eq(true) && post.publishedAt.isNotNull())
+      .orderBy((post) => post.publishedAt.desc())
+      .first(),
+    db.orm.public.Post.where((post) => post.publishedAt.isNotNull())
+      .orderBy((post) => post.publishedAt.desc())
+      .limit(3)
+      .all(),
+  ]);
+  return (
+    <main className="min-h-screen bg-[#f8f7f4] text-[#272923]">
+      <div className="border-b border-[#e9e7e1] bg-[#eeede7] px-5 py-2 text-center text-[10px] font-medium uppercase tracking-[.2em] text-[#62645b]">
+        {site.announcement} <span className="ml-2">✳</span>
+      </div>
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-12">
+        <a href="#top" className="font-serif text-2xl font-semibold tracking-tight">{site.name}<span className="text-[#bd6849]">.</span></a>
+        <nav className="hidden items-center gap-9 text-xs font-medium text-[#62645b] md:flex">
+          <a className="text-[#272923]" href="#artikel">Cerita</a><a href="#tentang" className="hover:text-[#bd6849]">Tentang</a><a href="#surat" className="hover:text-[#bd6849]">Surat Mingguan</a>
+        </nav>
+        <a href="#artikel" className="flex items-center gap-2 rounded-full border border-[#d9d7cf] px-4 py-2.5 text-xs font-medium transition hover:bg-[#eeede7]">Jelajahi <ArrowUpRight size={14} /></a>
+      </header>
+
+      <section id="top" className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-8 lg:grid-cols-[.86fr_1.14fr] lg:items-center lg:px-12 lg:pb-24 lg:pt-10">
+        <div className="order-2 lg:order-1">
+          <p className="mb-6 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.22em] text-[#bd6849]"><span className="h-px w-7 bg-[#bd6849]" /> {site.tagline}</p>
+          <h1 className="max-w-xl font-serif text-[clamp(3.25rem,7vw,6.3rem)] leading-[.98] tracking-[-.055em]">{site.heroTitle} <em className="font-normal text-[#bd6849]">{site.heroHighlight}</em> {site.heroEnding}</h1>
+          <p className="mt-7 max-w-md text-sm leading-7 text-[#77786e]">{site.heroDescription}</p>
+          <a href="#artikel" className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#30342d] px-6 py-3.5 text-xs font-medium text-white transition hover:bg-[#bd6849]">{site.heroButton} <ArrowRight size={15} /></a>
+          <div className="mt-12 flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-[#85867d]"><span className="flex -space-x-2"><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#d5b7a0] text-[9px] text-white">R</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#8c9a84] text-[9px] text-white">A</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#c8876e] text-[9px] text-white">D</span></span> {site.authorNote}</div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="relative order-1 min-h-80 overflow-hidden rounded-sm lg:order-2 lg:h-127.5">
+          {featuredPost?.featuredImage ? <Photo id={featuredPost.featuredImage} className="absolute inset-0" /> : <div className="absolute inset-0 bg-[#d9d8ce]" />}
+          <div className="absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/5" />
+          <div className="absolute left-6 top-6 flex items-center gap-2 rounded-full bg-[#f8f7f4]/90 px-3 py-2 text-[9px] font-semibold uppercase tracking-[.15em]"><span className="h-1.5 w-1.5 rounded-full bg-[#bd6849]" /> Pilihan editor</div>
+          <div className="absolute bottom-7 left-7 right-7 text-white sm:bottom-9 sm:left-9"><p className="mb-3 text-[10px] font-medium uppercase tracking-[.2em] text-white/75">{featuredPost?.publishedAt ? formatDate(featuredPost.publishedAt) : "FEATURED"}</p><h2 className="max-w-lg font-serif text-3xl leading-tight sm:text-4xl">{featuredPost?.title ?? site.featuredEmptyTitle}</h2><p className="mt-3 max-w-lg text-xs leading-6 text-white/80">{featuredPost?.excerpt ?? site.featuredEmptyDescription}</p>{featuredPost && <a href={`/cerita/${featuredPost.slug}`} className="mt-5 inline-flex items-center gap-2 text-xs">Baca cerita <ArrowRight size={14} /></a>}</div>
+          <div className="absolute bottom-8 right-8 hidden h-10 w-10 items-center justify-center rounded-full border border-white/50 sm:flex"><ArrowDown size={15} className="text-white" /></div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section id="artikel" className="border-y border-[#e9e7e1] bg-[#f1f0eb]">
+        <div className="mx-auto max-w-7xl px-6 py-16 lg:px-12 lg:py-20">
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">DARI {site.name.toUpperCase()}</p><h2 className="font-serif text-4xl tracking-tight">{site.articlesHeading}</h2></div><a href="#artikel" className="flex items-center gap-2 text-xs text-[#62645b] hover:text-[#bd6849]">Semua cerita <ArrowRight size={14} /></a></div>
+          {latestPosts.length ? <div className="grid gap-7 md:grid-cols-3">{latestPosts.map((article) => <article key={article.id} className="group"><a href={`/cerita/${article.slug}`} className="block"><div className="relative mb-5 aspect-[1.42] overflow-hidden bg-[#e9dfd2]">{article.featuredImage && <Photo id={article.featuredImage} className="absolute inset-0 transition duration-500 group-hover:scale-105" />}<span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-[#f8f7f4]/90 text-[#353830]"><Bookmark size={15} /></span></div><div className="mb-3 flex items-center gap-2 text-[9px] font-semibold tracking-[.16em] text-[#bd6849]"><span>ARTIKEL</span><span className="text-[#b5b3aa]">·</span><span className="text-[#8b8b81]">{article.publishedAt ? formatDate(article.publishedAt) : ""}</span></div><h3 className="font-serif text-[22px] leading-snug tracking-tight transition group-hover:text-[#bd6849]">{article.title}</h3><p className="mt-2 text-xs leading-6 text-[#77786e]">{article.excerpt ?? "Baca cerita selengkapnya."}</p><div className="mt-4 flex items-center gap-1.5 text-[10px] text-[#8b8b81]"><Clock3 size={12} />Baslog</div></a></article>)}</div> : <div className="border border-dashed border-[#d9d7cf] px-6 py-12 text-center"><h3 className="font-serif text-2xl">{site.articlesEmptyTitle}</h3><p className="mt-2 text-xs text-[#77786e]">{site.articlesEmptyDescription}</p></div>}
+        </div>
+      </section>
+
+      <section id="tentang" className="mx-auto grid max-w-7xl gap-10 px-6 py-16 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-12 lg:py-24"><div className="relative h-75 overflow-hidden bg-[#e9dfd2] lg:h-95"><Photo id="photo-1441986300917-64674bd600d8" className="absolute inset-0" /></div><div className="lg:pl-12"><p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">{site.aboutEyebrow.toUpperCase()}</p><h2 className="max-w-md font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{site.aboutTitle} <em className="font-normal text-[#bd6849]">{site.aboutHighlight}</em></h2><p className="mt-5 max-w-md text-sm leading-7 text-[#77786e]">{site.aboutDescription}</p><a href="#surat" className="mt-7 inline-flex items-center gap-2 border-b border-[#bd6849] pb-1 text-xs font-medium">Kenali {site.name} lebih dekat <ArrowRight size={14} /></a></div></section>
+
+      <section id="surat" className="bg-[#30342d] px-6 py-16 text-center text-[#f8f7f4] lg:py-20"><p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#d49b80]">SURAT KECIL DARI KAMI</p><h2 className="mx-auto max-w-xl font-serif text-4xl leading-tight tracking-tight">{site.newsletterTitle}</h2><p className="mx-auto mt-4 max-w-md text-xs leading-6 text-white/60">{site.newsletterDescription}</p><form className="mx-auto mt-7 flex max-w-md gap-2" action="#surat"><label className="sr-only" htmlFor="email">Alamat email</label><input id="email" type="email" placeholder="Alamat email kamu" className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-xs outline-none placeholder:text-white/45 focus:border-[#d49b80]" /><button className="flex items-center gap-2 rounded-full bg-[#f8f7f4] px-5 py-3 text-xs font-medium text-[#30342d] transition hover:bg-[#d49b80]">Berlangganan <ArrowRight size={14} /></button></form></section>
+
+      <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-7 text-[10px] text-[#85867d] sm:flex-row sm:items-center sm:justify-between lg:px-12"><a href="#top" className="font-serif text-lg font-semibold text-[#272923]">{site.name}<span className="text-[#bd6849]">.</span></a><span>{site.copyright}</span><a href="#top" className="flex items-center gap-1 hover:text-[#bd6849]"><Search size={12} /> Cari cerita</a></footer>
+    </main>
   );
 }

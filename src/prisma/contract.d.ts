@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6628e6ba7301bfd6e5561691d7160af991b5c9041035ed3803df8d5109c1350a'>;
+  StorageHashBase<'dc29245591afcf6e65327746987c5d682358bbcfedeb77db17e869473af63a79'>;
 export type ExecutionHash =
   ExecutionHashBase<'0ff7f5c55037616d53a67c7c581c1178658b41c7a674a85dd59fc3b8f9dd8a49'>;
 export type ProfileHash =
@@ -318,6 +318,7 @@ export namespace Models {
     excerpt: FieldOutputTypes['public']['Post']['excerpt'];
     featuredImage: FieldOutputTypes['public']['Post']['featuredImage'];
     id: FieldOutputTypes['public']['Post']['id'];
+    isFeatured: FieldOutputTypes['public']['Post']['isFeatured'];
     publishedAt: FieldOutputTypes['public']['Post']['publishedAt'];
     slug: FieldOutputTypes['public']['Post']['slug'];
     title: FieldOutputTypes['public']['Post']['title'];
@@ -449,6 +450,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly isFeatured: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly publishedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -489,6 +500,12 @@ type ContractBase = Omit<
                   readonly name: 'Post_authorId_idx_e47547ed';
                   readonly prefix: 'Post_authorId_idx';
                   readonly columns: readonly ['authorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Post_isFeatured_publishedAt_idx_93dc1884';
+                  readonly prefix: 'Post_isFeatured_publishedAt_idx';
+                  readonly columns: readonly ['isFeatured', 'publishedAt'];
                   readonly unique: false;
                 },
                 {
@@ -713,6 +730,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly isFeatured: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly publishedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -770,6 +791,7 @@ type ContractBase = Omit<
                 readonly excerpt: { readonly column: 'excerpt' };
                 readonly featuredImage: { readonly column: 'featuredImage' };
                 readonly id: { readonly column: 'id' };
+                readonly isFeatured: { readonly column: 'isFeatured' };
                 readonly publishedAt: { readonly column: 'publishedAt' };
                 readonly slug: { readonly column: 'slug' };
                 readonly title: { readonly column: 'title' };
