@@ -3,11 +3,23 @@
 model User {
   id        Int                @id @default(autoincrement())
   email     String             @unique
+  passwordHash String?
   username  String?
   name      String?
   posts     Post[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+}
+
+model Session {
+  id        String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model Post {

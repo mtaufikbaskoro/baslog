@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Clock3, Search, Settings2 } from "lucide-react";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { db } from "@/src/prisma/db";
@@ -74,7 +74,7 @@ async function BlogContent() {
         <nav className="hidden items-center gap-9 text-xs font-medium text-[#62645b] md:flex">
           <a className="text-[#272923]" href="#artikel">Cerita</a><a href="#tentang" className="hover:text-[#bd6849]">Tentang</a><a href="#surat" className="hover:text-[#bd6849]">Surat Mingguan</a>
         </nav>
-        <a href="#artikel" className="flex items-center gap-2 rounded-full border border-[#d9d7cf] px-4 py-2.5 text-xs font-medium transition hover:bg-[#eeede7]">Jelajahi <ArrowUpRight size={14} /></a>
+        <div className="flex items-center gap-2"><a href="#artikel" className="flex items-center gap-2 rounded-full border border-[#d9d7cf] px-4 py-2.5 text-xs font-medium transition hover:bg-[#eeede7]">Jelajahi <ArrowUpRight size={14} /></a><a href="/login" aria-label="Masuk admin" title="Masuk admin" className="grid h-10 w-10 place-items-center rounded-full border border-[#d9d7cf] text-[#62645b] transition hover:border-[#bd6849] hover:text-[#bd6849]"><Settings2 size={15} /></a></div>
       </header>
 
       <section id="top" className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-8 lg:grid-cols-[.86fr_1.14fr] lg:items-center lg:px-12 lg:pb-24 lg:pt-10">
