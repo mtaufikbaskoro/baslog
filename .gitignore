@@ -24,6 +24,12 @@
 .DS_Store
 *.pem
 
+# agent-tool files (generated)
+/.agents/
+/.claude/
+/.cursor/
+/.devin/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
@@ -39,3 +45,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+node_modules/
+dist/
+.env
