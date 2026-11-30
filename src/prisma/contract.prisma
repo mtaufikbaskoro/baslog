@@ -11,11 +11,36 @@ model User {
 }
 
 model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  id            Int                @id @default(autoincrement())
+  title         String
+  slug          String             @unique
+  excerpt       String?
+  content       String?
+  featuredImage String?
+  publishedAt   DateTime?
+  author        User               @relation(fields: [authorId], references: [id])
+  authorId      Int
+  categories    PostCategory[]
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([authorId, createdAt])
+  @@index([publishedAt])
+}
+
+model Category {
+  id    Int             @id @default(autoincrement())
+  name  String          @unique
+  slug  String          @unique
+  posts PostCategory[]
+}
+
+model PostCategory {
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId     Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId Int
+
+  @@id([postId, categoryId])
+  @@index([categoryId])
 }
