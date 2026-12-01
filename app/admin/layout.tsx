@@ -20,7 +20,7 @@ async function AdminShell({ children }: Readonly<{ children: React.ReactNode }>)
       <nav className="space-y-1 text-[13px]">
         <Link href="/admin" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><LayoutDashboard size={16} /> Dashboard</Link>
         <Link href="/admin#articles" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><FileText size={16} /> Artikel <span className="ml-auto rounded-md bg-[#f1f2f0] px-2 py-0.5 text-[10px]">{posts.length}</span></Link>
-        <Link href="/admin#categories" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><FolderOpen size={16} /> Kategori</Link>
+        <Link href="/admin/kategori" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><FolderOpen size={16} /> Kategori</Link>
         <Link href="/admin/pengguna" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><Users size={16} /> Pengguna <span className="ml-auto rounded-md bg-[#f1f2f0] px-2 py-0.5 text-[10px]">{users.length}</span></Link>
       </nav>
       <p className="mb-3 mt-10 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#a1a6a2]">Preferensi</p>
