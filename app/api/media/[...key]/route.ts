@@ -2,7 +2,7 @@ import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NextResponse } from 'next/server';
 import { connection } from 'next/server';
 import { db } from '@/src/prisma/db';
-import { getSessionUser } from '@/app/lib/session';
+import { getSessionUser } from '@/src/lib/session';
 
 const client = () => {
   const { MINIO_ENDPOINT, MINIO_BUCKET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY } = process.env;

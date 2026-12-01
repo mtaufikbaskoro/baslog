@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { unexpectedFailure, type ActionResult } from '../feedback';
 import { deleteMediaObject, uploadMediaFile } from '@/src/lib/minio';

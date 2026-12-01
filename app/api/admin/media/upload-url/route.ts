@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSessionUser } from '@/app/lib/session';
+import { getSessionUser } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { createMediaKey, createUploadUrl } from '@/src/lib/minio';
 

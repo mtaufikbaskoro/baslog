@@ -2,7 +2,7 @@
 
 import { compare } from 'bcryptjs';
 import { redirect } from 'next/navigation';
-import { createSession, destroySession } from '@/app/lib/session';
+import { createSession, destroySession } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 
 export type LoginState = { error?: string } | undefined;

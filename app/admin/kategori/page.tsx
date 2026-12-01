@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { CategoryTable } from './category-table';
 

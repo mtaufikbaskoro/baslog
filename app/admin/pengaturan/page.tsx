@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { getSite } from '@/src/lib/site';
 import { SettingsForm as SettingsClientForm } from './settings-form';
 

@@ -3,7 +3,7 @@ import { ArrowLeft, Feather } from 'lucide-react';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { LoginForm } from './login-form';
-import { getSessionUser } from '@/app/lib/session';
+import { getSessionUser } from '@/src/lib/session';
 
 export default function LoginPage() {
   return (

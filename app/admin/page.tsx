@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, BookOpen, CirclePlus, FileText, FolderOpen, Search, Users } from 'lucide-react';
 import { Suspense } from 'react';
 import { io } from 'next/cache';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { LocalDate } from '@/components/local-date';
 

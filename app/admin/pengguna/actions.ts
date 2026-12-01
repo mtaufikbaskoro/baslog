@@ -2,7 +2,7 @@
 
 import { hash } from 'bcryptjs';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { unexpectedFailure, type ActionResult } from '../feedback';
 

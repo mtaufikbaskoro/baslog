@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath, revalidateTag } from 'next/cache';
-import { requireAdmin } from '@/app/lib/session';
+import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { defaultSite, type SiteModel } from '@/src/lib/site';
 import { unexpectedFailure, type ActionResult } from '../feedback';

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app src lib",
+    "lint": "eslint app src",
     "contract:emit": "prisma contract emit",
     "account:create": "tsx scripts/create-account.ts"
   },
