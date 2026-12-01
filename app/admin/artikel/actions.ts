@@ -65,7 +65,7 @@ function readInput(formData: FormData) {
   rewrite(content);
   if (content.type !== 'doc') throw new Error('Isi artikel tidak valid.');
   const imageIds: number[] = [];
-  const visit = (node: EditorNode) => { if (node.type === 'image' && typeof node.attrs?.pendingToken !== 'string') imageIds.push(Number(node.attrs?.assetId)); node.content?.forEach(visit); };
+  const visit = (node: EditorNode) => { const assetId = node.attrs?.assetId; if (node.type === 'image' && typeof node.attrs?.pendingToken !== 'string' && Number.isInteger(assetId)) imageIds.push(Number(assetId)); node.content?.forEach(visit); };
   visit(content);
   const coverAssetId = String(formData.get('coverAssetId') ?? '').trim();
   const rawCategories = String(formData.get('categoryIds') ?? '').split(',').filter(Boolean);
@@ -118,9 +118,8 @@ async function persist(formData: FormData, postId?: number) {
   };
   replacePendingNodes(storedContent);
   const assetIds = [...new Set([...input.imageIds, ...(input.coverAssetId === null ? [] : [input.coverAssetId])])];
-  const assets = assetIds.length && postId ? await db.orm.public.MediaAsset.where((asset) => asset.postId.eq(postId)).all() : [];
-  const existingAssets = assets;
-  const unknownAsset = assetIds.length > 0 && (!postId || assetIds.some((id) => !existingAssets.some((asset) => asset.id === id)));
+  const existingAssets = postId ? await db.orm.public.MediaAsset.where((asset) => asset.postId.eq(postId)).all() : [];
+  const unknownAsset = assetIds.some((id) => !existingAssets.some((asset) => asset.id === id));
   if (unknownAsset) throw new Error('Aset gambar tidak valid.');
   const oldPost = postId ? await db.orm.public.Post.where({ id: postId }).first() : null;
   if (postId && !oldPost) throw new Error('Artikel tidak ditemukan.');
@@ -162,6 +161,13 @@ async function persist(formData: FormData, postId?: number) {
     const oldLinks = await db.orm.public.PostCategory.where({ postId: savedPostId }).all();
     for (const link of oldLinks) if (!input.categoryIds.includes(link.categoryId)) await db.orm.public.PostCategory.where({ postId: savedPostId, categoryId: link.categoryId }).delete();
     for (const categoryId of input.categoryIds) if (!oldLinks.some((link) => link.categoryId === categoryId)) await db.orm.public.PostCategory.create({ postId: savedPostId, categoryId });
+    const retainedIds = new Set([...input.imageIds, ...(coverAssetId === null ? [] : [coverAssetId])]);
+    for (const asset of existingAssets) {
+      if (!retainedIds.has(asset.id)) {
+        await deleteMediaObject(asset.objectKey);
+        await db.orm.public.MediaAsset.where({ id: asset.id }).delete();
+      }
+    }
   }
 }
 
@@ -189,10 +195,20 @@ export async function deleteArticle(formData: FormData) {
     const post = await db.orm.public.Post.where({ id }).first();
     if (!post) throw new Error('Artikel tidak ditemukan.');
     const assets = await db.orm.public.MediaAsset.where((asset) => asset.postId.eq(id)).all();
-    await db.orm.public.Post.where({ id }).delete();
     for (const asset of assets) {
-      try { await deleteMediaObject(asset.objectKey); }
-      catch (error) { if (process.env.NODE_ENV === 'development') console.error('[admin:media cleanup]', error); }
+      await deleteMediaObject(asset.objectKey);
     }
+    await db.orm.public.Post.where({ id }).delete();
+    for (const asset of assets) await db.orm.public.MediaAsset.where({ id: asset.id }).delete();
   }, old ? [old.slug] : []);
+}
+
+export async function setArticlePublished(formData: FormData) {
+  return run('memperbarui', async () => {
+    const id = Number(formData.get('id'));
+    if (!Number.isInteger(id) || id < 1) throw new Error('Artikel tidak ditemukan.');
+    const post = await db.orm.public.Post.where({ id }).first();
+    if (!post) throw new Error('Artikel tidak ditemukan.');
+    await db.orm.public.Post.where({ id }).update({ publishedAt: formData.get('publish') === 'on' ? post.publishedAt ?? new Date() : null });
+  });
 }

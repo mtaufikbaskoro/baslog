@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { deleteArticle } from './actions';
+import { deleteArticle, setArticlePublished } from './actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { ActionResult } from '../feedback';
 
