@@ -4,10 +4,12 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/app/lib/session';
 import { db } from '@/src/prisma/db';
 import { defaultSite, type SiteModel } from '@/src/lib/site';
+import { unexpectedFailure, type ActionResult } from '../feedback';
 
 const contentFields = Object.keys(defaultSite).filter((key) => key !== 'seo') as (keyof Omit<SiteModel, 'seo'>)[];
 
-export async function saveSiteSettings(formData: FormData) {
+export async function saveSiteSettings(formData: FormData): Promise<ActionResult> {
+  try {
   await requireAdmin();
   const settings: Record<string, string> = {};
   for (const field of contentFields) {
@@ -35,4 +37,9 @@ export async function saveSiteSettings(formData: FormData) {
   revalidatePath('/');
   revalidatePath('/admin/pengaturan');
   revalidateTag('site-settings', 'max');
+  return { success: true, message: 'Pengaturan situs berhasil disimpan.' };
+  } catch (error) {
+    if (error instanceof Error && (error.message.startsWith('Kolom ') || error.message === 'Judul dan deskripsi SEO wajib diisi.' || error.message.startsWith('Judul SEO maksimal'))) return { success: false, message: error.message };
+    return unexpectedFailure(error, 'menyimpan pengaturan situs');
+  }
 }
