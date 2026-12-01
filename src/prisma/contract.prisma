@@ -3,19 +3,85 @@
 model User {
   id        Int                @id @default(autoincrement())
   email     String             @unique
+  passwordHash String?
   username  String?
+  role      String             @default("user")
   name      String?
   posts     Post[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 }
 
+model Session {
+  id        String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
 model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
+  id            Int                @id @default(autoincrement())
+  title         String
+  slug          String             @unique
+  excerpt       String?
+  content       Json(storage: jsonb)?
+  featuredImage String?
+  coverAsset    MediaAsset?        @relation("PostCoverAsset", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  coverAssetId  Int?
+  isFeatured    Boolean            @default(false)
+  publishedAt   DateTime?
+  author        User               @relation(fields: [authorId], references: [id])
+  authorId      Int
+  categories    PostCategory[]
+  mediaAssets   MediaAsset[]       @relation("PostMediaAssets")
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([authorId, createdAt])
+  @@index([publishedAt])
+  @@index([isFeatured, publishedAt])
+}
+
+model MediaAsset {
+  id           Int      @id @default(autoincrement())
+  objectKey    String   @unique
+  originalName String?
+  mimeType     String
+  sizeBytes    BigInt
+  width        Int?
+  height       Int?
+  altText      String?
+  post         Post     @relation("PostMediaAssets", fields: [postId], references: [id], onDelete: Cascade)
+  postId       Int
+  coverFor     Post[]   @relation("PostCoverAsset")
+  createdAt    DateTime @default(now()) @onCreate(now())
+
+  @@index([postId])
+}
+
+model Category {
+  id    Int             @id @default(autoincrement())
+  name  String          @unique
+  slug  String          @unique
+  posts PostCategory[]
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
   updatedAt temporal.UpdatedAt
+}
+
+model PostCategory {
+  post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId     Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId Int
+
+  @@id([postId, categoryId])
+  @@index([categoryId])
 }

@@ -1,0 +1,35 @@
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { io } from 'next/cache';
+import { Suspense } from 'react';
+import { db } from '@/src/prisma/db';
+import { getSite } from '@/src/lib/site';
+import StoriesList from './stories-list';
+
+export default async function StoriesPage() {
+  const site = await getSite();
+  return <Suspense fallback={<main className="min-h-screen bg-[#f8f7f4]" aria-label="Memuat cerita" />}><StoriesContent site={site} /></Suspense>;
+}
+
+async function StoriesContent({ site }: { site: Awaited<ReturnType<typeof getSite>> }) {
+  await io();
+  const posts = await db.orm.public.Post.where((post) => post.publishedAt.isNotNull())
+    .orderBy((post) => post.publishedAt.desc())
+    .all();
+  const [categoryLinks, categories] = await Promise.all([
+    posts.length ? db.orm.public.PostCategory.where((link) => link.postId.in(posts.map((post) => post.id))).all() : Promise.resolve([]),
+    db.orm.public.Category.orderBy((category) => category.name.asc()).all(),
+  ]);
+  const assetIds = [...new Set(posts.map((post) => post.coverAssetId).filter((id): id is number => id !== null))];
+  const assets = assetIds.length ? await db.orm.public.MediaAsset.where((asset) => asset.id.in(assetIds)).all() : [];
+  const assetUrls = new Map(assets.map((asset) => [asset.id, `/api/media/${encodeURIComponent(asset.objectKey)}`]));
+
+  return <main className="min-h-screen bg-[#f8f7f4] text-[#272923]">
+    <header className="border-b border-[#e9e7e1] bg-[#f8f7f4]"><div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-12"><Link href="/" className="font-serif text-2xl font-semibold tracking-tight">{site.name}<span className="text-[#bd6849]">.</span></Link><Link href="/" className="flex items-center gap-2 text-xs text-[#62645b] transition hover:text-[#bd6849]"><ArrowLeft size={14}/> Kembali ke beranda</Link></div></header>
+    <section className="mx-auto max-w-7xl px-6 py-12 lg:px-12 lg:py-16">
+      <div className="mb-10 border-b border-[#e9e7e1] pb-8"><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">ARSIP {site.name.toUpperCase()}</p><h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Semua cerita</h1><p className="mt-3 max-w-xl text-sm leading-6 text-[#77786e]">Kumpulan cerita dan tulisan yang telah diterbitkan.</p></div>
+      <StoriesList posts={posts.map((post) => ({ ...post, publishedAt: post.publishedAt?.toISOString() ?? null, categoryIds: categoryLinks.filter((link) => link.postId === post.id).map((link) => link.categoryId) }))} categories={categories.map(({ id, name }) => ({ id, name }))} assetUrls={Object.fromEntries(assetUrls)} />
+    </section>
+    <footer className="border-t border-[#e9e7e1] px-6 py-7 text-center text-[10px] text-[#85867d]">{site.copyright}</footer>
+  </main>;
+}
