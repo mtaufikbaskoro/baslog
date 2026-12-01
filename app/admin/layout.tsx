@@ -11,10 +11,10 @@ export default function AdminLayout({ children }: Readonly<{ children: React.Rea
       <AdminNavigation />
     </Suspense>
     <main className="min-h-screen bg-[#f7f8fa] text-[#222722]">
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-[5] flex h-[68px] items-center justify-between border-b border-[#e9ebed] bg-white/90 px-5 backdrop-blur sm:px-8 lg:px-10">
+      <div className="lg:pl-62">
+        <header className="sticky top-0 z-5 flex h-17 items-center justify-between border-b border-[#e9ebed] bg-white/90 px-5 backdrop-blur sm:px-8 lg:px-10">
           <div className="flex items-center gap-2 text-xs text-[#949a95]"><Link href="/" className="font-serif text-lg font-semibold text-[#222722] lg:hidden">Baslog<span className="text-[#bd6849]">.</span></Link><span className="hidden lg:inline">Workspace</span><span className="hidden lg:inline">/</span><span className="font-medium text-[#353a35]">Admin</span></div>
-          <Link href="/" className="hidden text-xs text-[#737a75] hover:text-[#bd6849] sm:block">Lihat situs</Link>
+          <Link href="/" className="hidden items-center gap-1.5 text-xs text-[#737a75] hover:text-[#bd6849] sm:inline-flex">Lihat situs <ArrowUpRight size={14} /></Link>
         </header>
         {children}
       </div>
@@ -27,7 +27,7 @@ async function AdminNavigation() {
   const [posts, users] = await Promise.all([db.orm.public.Post.all(), db.orm.public.User.all()]);
 
   return <>
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-[248px] flex-col border-r border-[#e9ebed] bg-white px-5 py-7 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-62 flex-col border-r border-[#e9ebed] bg-white px-5 py-7 lg:flex">
       <Link href="/" className="px-3 font-serif text-2xl font-semibold tracking-tight">Baslog<span className="text-[#bd6849]">.</span></Link>
       <p className="mb-3 mt-12 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#a1a6a2]">Workspace</p>
       <nav className="space-y-1 text-[13px]">
