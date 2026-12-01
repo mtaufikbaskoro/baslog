@@ -18,7 +18,8 @@ async function main() {
    if (password.length < 12) throw new Error('Password must be at least 12 characters.');
 
   const user = await db.orm.public.User.create({
-    email,
+     email,
+     role: 'admin',
     passwordHash: await hash(password, 12),
     username: usernameInput || null,
     name: nameInput || null,

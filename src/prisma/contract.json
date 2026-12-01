@@ -426,6 +426,13 @@
                   "kind": "scalar"
                 }
               },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -477,6 +484,9 @@
                 },
                 "passwordHash": {
                   "column": "passwordHash"
+                },
+                "role": {
+                  "column": "role"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -888,6 +898,15 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "user"
+                  },
+                  "nullable": false
+                },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -923,7 +942,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c58390d0df1f92c02ec01234af54684da9e9f6a46a4566fd105de4781608fc3f"
+    "storageHash": "99f04fd71dad2981865fda6f67930966d652e051212869756c40c8bd59bc5eba"
   },
   "execution": {
     "executionHash": "927af81978de431694e1e3eeddaa20490fb30f5607e681833dce02474bf19915",

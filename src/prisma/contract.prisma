@@ -5,6 +5,7 @@ model User {
   email     String             @unique
   passwordHash String?
   username  String?
+  role      String             @default("user")
   name      String?
   posts     Post[]
   createdAt DateTime           @default(now()) @onCreate(now())
