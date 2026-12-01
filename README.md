@@ -1,4 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baslog
+
+Baslog is a Next.js application. It can run locally with Node.js or as a Docker Compose stack.
+
+## Run with Docker
+
+Requirements: Docker Engine/Desktop with Compose support, plus PostgreSQL 15+ and MinIO running separately on your laptop. Compose starts only the app and its one-shot database initializer; it does not start the database or object storage.
+
+1. Copy `.env.example` to `.env.docker` and replace the example passwords and `SESSION_SECRET`. Use a random session secret of at least 32 characters.
+2. Start PostgreSQL separately on your laptop, create the `baslog` database and its user, and ensure it accepts connections from Docker Desktop. Set `DATABASE_URL` in `.env.docker` to that database; `host.docker.internal` resolves to your laptop from the app container.
+3. Start MinIO separately on your laptop. Create the bucket named by `MINIO_BUCKET` (default `baslog`) and configure the access key and secret in `.env.docker` to match that MinIO server. Ensure the bucket is readable by browsers according to your testing needs.
+4. Build and start the app:
+
+   ```bash
+   docker compose --env-file .env.docker up --build
+   ```
+
+   On first start, Compose initializes the external database additively with `prisma db init`. The database initializer is a one-shot service; run `docker compose --env-file .env.docker run --rm db-init` again after changing the Prisma contract when you intentionally want to apply additive schema changes. Ensure PostgreSQL is running before starting Compose.
+
+5. Open [http://localhost:3000](http://localhost:3000). `.env.docker` uses `MINIO_ENDPOINT=http://host.docker.internal:9000` for app-to-MinIO traffic and `MINIO_PUBLIC_BASE_URL=http://localhost:9000/baslog` for browser-to-MinIO traffic. Update both if your local MinIO listens on another address or port.
+
+Stop the app with `Ctrl+C`, or run `docker compose --env-file .env.docker down`. Database and object data remain managed by the separate PostgreSQL and MinIO services.
+
+To build only the production application image, run `docker build -t baslog .`. The application image expects PostgreSQL and S3-compatible storage to be supplied externally through the environment variables in `.env.example`; Compose supplies local services for convenience.
+
+Do not commit `.env.docker` or put real secrets in the image. For a production deployment, use managed/persistent database and object storage where possible, publish the app behind a TLS-terminating reverse proxy, and provide secrets through the deployment platform.
 
 ## Getting Started
 
