@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Clock3, Search, Settings2 } from "lucide-react";
 import { io } from "next/cache";
 import { Suspense } from "react";
+import Link from "next/link";
 import { db } from "@/src/prisma/db";
 import { getSite, getSiteMetadata } from "@/src/lib/site";
 
@@ -57,9 +58,9 @@ async function BlogContent() {
       <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 lg:px-12">
         <a href="#top" className="font-serif text-2xl font-semibold tracking-tight">{site.name}<span className="text-[#bd6849]">.</span></a>
         <nav className="hidden items-center gap-9 text-xs font-medium text-[#62645b] md:flex">
-          <a className="text-[#272923]" href="#artikel">Cerita</a><a href="#tentang" className="hover:text-[#bd6849]">Tentang</a><a href="#surat" className="hover:text-[#bd6849]">Surat Mingguan</a>
+          <Link className="text-[#272923]" href="/cerita">Cerita</Link><a href="#tentang" className="hover:text-[#bd6849]">Tentang</a><a href="#surat" className="hover:text-[#bd6849]">Surat Mingguan</a>
         </nav>
-        <div className="flex items-center gap-2"><a href="#artikel" className="flex items-center gap-2 rounded-full border border-[#d9d7cf] px-4 py-2.5 text-xs font-medium transition hover:bg-[#eeede7]">Jelajahi <ArrowUpRight size={14} /></a><a href="/login" aria-label="Masuk admin" title="Masuk admin" className="grid h-10 w-10 place-items-center rounded-full border border-[#d9d7cf] text-[#62645b] transition hover:border-[#bd6849] hover:text-[#bd6849]"><Settings2 size={15} /></a></div>
+        <div className="flex items-center gap-2"><Link href="/cerita" className="flex items-center gap-2 rounded-full border border-[#d9d7cf] px-4 py-2.5 text-xs font-medium transition hover:bg-[#eeede7]">Jelajahi <ArrowUpRight size={14} /></Link><a href="/login" aria-label="Masuk admin" title="Masuk admin" className="grid h-10 w-10 place-items-center rounded-full border border-[#d9d7cf] text-[#62645b] transition hover:border-[#bd6849] hover:text-[#bd6849]"><Settings2 size={15} /></a></div>
       </header>
 
       <section id="top" className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-8 lg:grid-cols-[.86fr_1.14fr] lg:items-center lg:px-12 lg:pb-24 lg:pt-10">
@@ -68,7 +69,7 @@ async function BlogContent() {
           <h1 className="max-w-xl font-serif text-[clamp(3.25rem,7vw,6.3rem)] leading-[.98] tracking-[-.055em]">{site.heroTitle} <em className="font-normal text-[#bd6849]">{site.heroHighlight}</em> {site.heroEnding}</h1>
           <p className="mt-7 max-w-md text-sm leading-7 text-[#77786e]">{site.heroDescription}</p>
           <a href="#artikel" className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#30342d] px-6 py-3.5 text-xs font-medium text-white transition hover:bg-[#bd6849]">{site.heroButton} <ArrowRight size={15} /></a>
-          <div className="mt-12 flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-[#85867d]"><span className="flex -space-x-2"><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#d5b7a0] text-[9px] text-white">R</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#8c9a84] text-[9px] text-white">A</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#c8876e] text-[9px] text-white">D</span></span> {site.authorNote}</div>
+          <div className="mt-12 flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-[#85867d]"><span className="flex -space-x-2"><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#d5b7a0] text-[9px] text-white">L</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#8c9a84] text-[9px] text-white">O</span><span className="grid h-7 w-7 place-items-center rounded-full border-2 border-[#f8f7f4] bg-[#c8876e] text-[9px] text-white">G</span></span> {site.authorNote}</div>
         </div>
         <div className="relative order-1 min-h-80 overflow-hidden rounded-sm lg:order-2 lg:h-127.5">
           {featuredPost?.coverAssetId && assetUrls.has(featuredPost.coverAssetId) ? <Photo src={assetUrls.get(featuredPost.coverAssetId)!} className="absolute inset-0" /> : featuredPost?.featuredImage ? <Photo src={`https://images.unsplash.com/${featuredPost.featuredImage}?auto=format&fit=crop&w=1200&q=85`} className="absolute inset-0" /> : <div className="absolute inset-0 bg-[#d9d8ce]" />}
@@ -81,7 +82,7 @@ async function BlogContent() {
 
       <section id="artikel" className="border-y border-[#e9e7e1] bg-[#f1f0eb]">
         <div className="mx-auto max-w-7xl px-6 py-16 lg:px-12 lg:py-20">
-          <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">DARI {site.name.toUpperCase()}</p><h2 className="font-serif text-4xl tracking-tight">{site.articlesHeading}</h2></div><a href="#artikel" className="flex items-center gap-2 text-xs text-[#62645b] hover:text-[#bd6849]">Semua cerita <ArrowRight size={14} /></a></div>
+          <div className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">DARI {site.name.toUpperCase()}</p><h2 className="font-serif text-4xl tracking-tight">{site.articlesHeading}</h2></div><Link href="/cerita" className="flex items-center gap-2 text-xs text-[#62645b] hover:text-[#bd6849]">Semua cerita <ArrowRight size={14} /></Link></div>
           {latestPosts.length ? <div className="grid gap-7 md:grid-cols-3">{latestPosts.map((article) => <article key={article.id} className="group"><a href={`/cerita/${article.slug}`} className="block"><div className="relative mb-5 aspect-[1.42] overflow-hidden bg-[#e9dfd2]">{article.coverAssetId && assetUrls.has(article.coverAssetId) ? <Photo src={assetUrls.get(article.coverAssetId)!} className="absolute inset-0 transition duration-500 group-hover:scale-105" /> : article.featuredImage && <Photo src={`https://images.unsplash.com/${article.featuredImage}?auto=format&fit=crop&w=1200&q=85`} className="absolute inset-0 transition duration-500 group-hover:scale-105" />}<span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-[#f8f7f4]/90 text-[#353830]"><Bookmark size={15} /></span></div><div className="mb-3 flex items-center gap-2 text-[9px] font-semibold tracking-[.16em] text-[#bd6849]"><span>ARTIKEL</span><span className="text-[#b5b3aa]">·</span><span className="text-[#8b8b81]">{article.publishedAt ? formatDate(article.publishedAt) : ""}</span></div><h3 className="font-serif text-[22px] leading-snug tracking-tight transition group-hover:text-[#bd6849]">{article.title}</h3><p className="mt-2 text-xs leading-6 text-[#77786e]">{article.excerpt ?? "Baca cerita selengkapnya."}</p><div className="mt-4 flex items-center gap-1.5 text-[10px] text-[#8b8b81]"><Clock3 size={12} />Baslog</div></a></article>)}</div> : <div className="border border-dashed border-[#d9d7cf] px-6 py-12 text-center"><h3 className="font-serif text-2xl">{site.articlesEmptyTitle}</h3><p className="mt-2 text-xs text-[#77786e]">{site.articlesEmptyDescription}</p></div>}
         </div>
       </section>
@@ -90,7 +91,7 @@ async function BlogContent() {
 
       <section id="surat" className="bg-[#30342d] px-6 py-16 text-center text-[#f8f7f4] lg:py-20"><p className="mb-4 text-[10px] font-semibold uppercase tracking-[.2em] text-[#d49b80]">SURAT KECIL DARI KAMI</p><h2 className="mx-auto max-w-xl font-serif text-4xl leading-tight tracking-tight">{site.newsletterTitle}</h2><p className="mx-auto mt-4 max-w-md text-xs leading-6 text-white/60">{site.newsletterDescription}</p><form className="mx-auto mt-7 flex max-w-md gap-2" action="#surat"><label className="sr-only" htmlFor="email">Alamat email</label><input id="email" type="email" placeholder="Alamat email kamu" className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/5 px-5 py-3 text-xs outline-none placeholder:text-white/45 focus:border-[#d49b80]" /><button className="flex items-center gap-2 rounded-full bg-[#f8f7f4] px-5 py-3 text-xs font-medium text-[#30342d] transition hover:bg-[#d49b80]">Berlangganan <ArrowRight size={14} /></button></form></section>
 
-      <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-7 text-[10px] text-[#85867d] sm:flex-row sm:items-center sm:justify-between lg:px-12"><a href="#top" className="font-serif text-lg font-semibold text-[#272923]">{site.name}<span className="text-[#bd6849]">.</span></a><span>{site.copyright}</span><a href="#top" className="flex items-center gap-1 hover:text-[#bd6849]"><Search size={12} /> Cari cerita</a></footer>
+      <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-7 text-[10px] text-[#85867d] sm:flex-row sm:items-center sm:justify-between lg:px-12"><a href="#top" className="font-serif text-lg font-semibold text-[#272923]">{site.name}<span className="text-[#bd6849]">.</span></a><span>{site.copyright}</span><Link href="/cerita" className="flex items-center gap-1 hover:text-[#bd6849]"><Search size={12} /> Cari cerita</Link></footer>
     </main>
   );
 }
