@@ -50,6 +50,12 @@ model Category {
   posts PostCategory[]
 }
 
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt temporal.UpdatedAt
+}
+
 model PostCategory {
   post       Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   postId     Int

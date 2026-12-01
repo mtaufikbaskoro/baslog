@@ -2,31 +2,12 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Clock3, Search, Settings
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { db } from "@/src/prisma/db";
+import { getSite, getSiteMetadata } from "@/src/lib/site";
 
-// Ubah isi objek ini untuk menyesuaikan identitas dan deskripsi blog.
-const site = {
-  name: "Baslog",
-  tagline: "Tentang semua yang sedang saya pikirkan",
-  announcement: "Kadang, lebih baik untuk mengingat daripada diingat.",
-  heroTitle: "Hidup baik,",
-  heroHighlight: "dimulai",
-  heroEnding: "dari hal sederhana.",
-  heroDescription: "Ruang kecil untuk cerita tentang keseharian, perjalanan, dan menemukan makna di antara keduanya.",
-  heroButton: "Baca cerita terbaru",
-  authorNote: "Ditulis dengan hati, dibaca dengan tenang",
-  featuredEmptyTitle: "Cerita pilihan berikutnya sedang disiapkan",
-  featuredEmptyDescription: "Artikel yang ditandai featured akan tampil di sini.",
-  articlesHeading: "Cerita terbaru",
-  articlesEmptyTitle: "Belum ada cerita yang terbit",
-  articlesEmptyDescription: "Cerita terbaru akan muncul di sini setelah dipublikasikan.",
-  aboutEyebrow: "Sedikit tentang Baslog",
-  aboutTitle: "Tempat singgah untuk pikiran yang",
-  aboutHighlight: "penuh.",
-  aboutDescription: "Kami percaya cerita yang baik tak harus selalu tentang hal besar. Kadang, satu momen kecil cukup untuk mengubah cara kita melihat hari.",
-  newsletterTitle: "Sedikit jeda di tengah ramainya minggu.",
-  newsletterDescription: "Tulisan pilihan, rekomendasi bacaan, dan hal-hal sederhana yang ingin kami bagikan. Setiap Minggu, langsung ke inbox-mu.",
-  copyright: "© 2026 Baslog. Dibuat dengan sepenuh hati.",
-};
+
+export function generateMetadata() {
+  return getSite().then(getSiteMetadata);
+}
 
 function Photo({ id, className = "" }: { id: string; className?: string }) {
   return (
@@ -53,6 +34,7 @@ export default function Home() {
 }
 
 async function BlogContent() {
+  const site = await getSite();
   // Database runtime work can involve unstable values; keep it out of the prerendered shell.
   await io();
   const [featuredPost, latestPosts] = await Promise.all([

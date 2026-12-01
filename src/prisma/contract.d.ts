@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'99f04fd71dad2981865fda6f67930966d652e051212869756c40c8bd59bc5eba'>;
+  StorageHashBase<'bbcaf13dd2a80635d1593963702ef6c4918b7df5aeb2dadd1128e973a1facaa6'>;
 export type ExecutionHash =
-  ExecutionHashBase<'927af81978de431694e1e3eeddaa20490fb30f5607e681833dce02474bf19915'>;
+  ExecutionHashBase<'cb55ed2856d0a88c7a5fb8b6640067056c3f24be47adb3a087fb068734d10872'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -342,6 +342,12 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_SiteSetting = {
+    key: FieldOutputTypes['public']['SiteSetting']['key'];
+    updatedAt: FieldOutputTypes['public']['SiteSetting']['updatedAt'];
+    value: FieldOutputTypes['public']['SiteSetting']['value'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -362,6 +368,7 @@ export declare const models: {
     Post: Models.public_Post;
     PostCategory: Models.public_PostCategory;
     Session: Models.public_Session;
+    SiteSetting: Models.public_SiteSetting;
     User: Models.public_User;
   };
 };
@@ -660,6 +667,33 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly SiteSetting: {
+              columns: {
+                readonly key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['key'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -745,6 +779,10 @@ type ContractBase = Omit<
       readonly model: 'PostCategory';
     };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
+    readonly SiteSetting: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SiteSetting';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -980,6 +1018,36 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SiteSetting: {
+            readonly fields: {
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'SiteSetting';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly key: { readonly column: 'key' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -1126,6 +1194,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Session';
             readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SiteSetting';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

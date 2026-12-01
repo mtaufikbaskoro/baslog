@@ -20,6 +20,10 @@
       "model": "Session",
       "namespace": "public"
     },
+    "SiteSetting": {
+      "model": "SiteSetting",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -384,6 +388,50 @@
               },
               "namespaceId": "public",
               "table": "Session"
+            }
+          },
+          "SiteSetting": {
+            "fields": {
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "value": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "key": {
+                  "column": "key"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "value": {
+                  "column": "value"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SiteSetting"
             }
           },
           "User": {
@@ -860,6 +908,36 @@
               },
               "uniques": []
             },
+            "SiteSetting": {
+              "columns": {
+                "key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "value": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "key"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "columns": {
                 "createdAt": {
@@ -942,10 +1020,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "99f04fd71dad2981865fda6f67930966d652e051212869756c40c8bd59bc5eba"
+    "storageHash": "bbcaf13dd2a80635d1593963702ef6c4918b7df5aeb2dadd1128e973a1facaa6"
   },
   "execution": {
-    "executionHash": "927af81978de431694e1e3eeddaa20490fb30f5607e681833dce02474bf19915",
+    "executionHash": "cb55ed2856d0a88c7a5fb8b6640067056c3f24be47adb3a087fb068734d10872",
     "mutations": {
       "defaults": [
         {
@@ -994,6 +1072,27 @@
           "ref": {
             "entry": "Session",
             "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "SiteSetting",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },
