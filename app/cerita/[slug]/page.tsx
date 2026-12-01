@@ -60,6 +60,10 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
   const { slug } = await params;
   const post = await db.orm.public.Post.where({ slug }).first();
   if (!post?.publishedAt) notFound();
+  const categoryLinks = await db.orm.public.PostCategory.where({ postId: post.id }).all();
+  const categories = categoryLinks.length
+    ? await db.orm.public.Category.where((category) => category.id.in(categoryLinks.map(({ categoryId }) => categoryId))).orderBy((category) => category.name.asc()).all()
+    : [];
   const content = post.content as ContentNode | null;
-  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="text-xs text-[#8b5e49]">← Baslog</Link><article className="mt-8"><p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none">{content ? renderNode(content, 0) : null}</div></article></main>;
+  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="text-xs text-[#8b5e49]">← Baslog</Link><article className="mt-8"><div className="flex flex-wrap items-center gap-2">{categories.map((category) => <span key={category.id} className="rounded-full bg-[#f1f0eb] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8b5e49]">{category.name}</span>)}<p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p></div><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none">{content ? renderNode(content, 0) : null}</div></article></main>;
 }
