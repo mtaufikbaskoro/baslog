@@ -1,0 +1,65 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { io } from 'next/cache';
+import { Suspense } from 'react';
+import { db } from '@/src/prisma/db';
+
+type ContentNode = { type: string; text?: string; attrs?: Record<string, unknown>; content?: ContentNode[] };
+
+function renderNode(node: ContentNode, index: number): React.ReactNode {
+  const children = node.content?.map((child, childIndex) => <span key={childIndex}>{renderNode(child, childIndex)}</span>);
+  switch (node.type) {
+    case 'doc': return <div key={index}>{children}</div>;
+    case 'paragraph': return <p key={index}>{children}</p>;
+    case 'text': {
+      let text: React.ReactNode = node.text ?? '';
+      const marks = (node as ContentNode & { marks?: { type: string; attrs?: Record<string, unknown> }[] }).marks ?? [];
+      for (const mark of marks) {
+        if (mark.type === 'bold') text = <strong>{text}</strong>;
+        else if (mark.type === 'italic') text = <em>{text}</em>;
+        else if (mark.type === 'strike') text = <s>{text}</s>;
+        else if (mark.type === 'code') text = <code>{text}</code>;
+        else if (mark.type === 'underline') text = <u>{text}</u>;
+        else if (mark.type === 'link' && typeof mark.attrs?.href === 'string') {
+          try {
+            const url = new URL(mark.attrs.href);
+            if (url.protocol === 'https:' || url.protocol === 'http:') text = <a href={url.toString()} rel="nofollow noopener noreferrer">{text}</a>;
+          } catch { /* Invalid links are rendered as plain text. */ }
+        }
+      }
+      return text;
+    }
+    case 'heading': { const level = Number(node.attrs?.level); return level === 1 ? <h2 key={index}>{children}</h2> : level === 3 ? <h4 key={index}>{children}</h4> : <h3 key={index}>{children}</h3>; }
+    case 'bulletList': return <ul key={index}>{children}</ul>;
+    case 'orderedList': return <ol key={index}>{children}</ol>;
+    case 'listItem': return <li key={index}>{children}</li>;
+    case 'blockquote': return <blockquote key={index}>{children}</blockquote>;
+    case 'horizontalRule': return <hr key={index} />;
+    case 'hardBreak': return <br key={index} />;
+    case 'codeBlock': return <pre key={index}><code>{children}</code></pre>;
+    case 'image': {
+      const assetId = Number(node.attrs?.assetId);
+      const alt = typeof node.attrs?.alt === 'string' ? node.attrs.alt : '';
+      return Number.isInteger(assetId) && assetId > 0 ? <ArticleImage key={index} id={assetId} alt={alt} /> : null;
+    }
+    default: return children ?? null;
+  }
+}
+
+async function ArticleImage({ id, alt }: { id: number; alt: string }) {
+  const asset = await db.orm.public.MediaAsset.where({ id }).first();
+  return asset ? <img src={`/api/media/${encodeURIComponent(asset.objectKey)}`} alt={alt || asset.altText || ''} className="my-6 h-auto max-w-full rounded-lg" /> : null;
+}
+
+export default function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
+  return <Suspense fallback={<main className="mx-auto min-h-screen max-w-3xl px-6 py-12" aria-label="Memuat artikel" />}><ArticleContent params={params} /></Suspense>;
+}
+
+async function ArticleContent({ params }: { params: Promise<{ slug: string }> }) {
+  await io();
+  const { slug } = await params;
+  const post = await db.orm.public.Post.where({ slug }).first();
+  if (!post?.publishedAt) notFound();
+  const content = post.content as ContentNode | null;
+  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="text-xs text-[#8b5e49]">← Baslog</Link><article className="mt-8"><p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none">{content ? renderNode(content, 0) : null}</div></article></main>;
+}

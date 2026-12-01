@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bbcaf13dd2a80635d1593963702ef6c4918b7df5aeb2dadd1128e973a1facaa6'>;
+  StorageHashBase<'2334db51d48f27dc68d790415ba74937bd75b9fdefdc34d86063ba63374d4515'>;
 export type ExecutionHash =
-  ExecutionHashBase<'cb55ed2856d0a88c7a5fb8b6640067056c3f24be47adb3a087fb068734d10872'>;
+  ExecutionHashBase<'02f3eef182a3749c1a330553042f1582659cce64e9c2fbc44ceba62063574f73'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -311,9 +311,25 @@ export namespace Models {
     posts: public_PostCategory[];
     readonly [RelationKeys]?: 'posts';
   };
+  export type public_MediaAsset = {
+    altText: FieldOutputTypes['public']['MediaAsset']['altText'];
+    createdAt: FieldOutputTypes['public']['MediaAsset']['createdAt'];
+    height: FieldOutputTypes['public']['MediaAsset']['height'];
+    id: FieldOutputTypes['public']['MediaAsset']['id'];
+    mimeType: FieldOutputTypes['public']['MediaAsset']['mimeType'];
+    objectKey: FieldOutputTypes['public']['MediaAsset']['objectKey'];
+    originalName: FieldOutputTypes['public']['MediaAsset']['originalName'];
+    postId: FieldOutputTypes['public']['MediaAsset']['postId'];
+    sizeBytes: FieldOutputTypes['public']['MediaAsset']['sizeBytes'];
+    width: FieldOutputTypes['public']['MediaAsset']['width'];
+    coverFor: public_Post[];
+    post: public_Post;
+    readonly [RelationKeys]?: 'coverFor' | 'post';
+  };
   export type public_Post = {
     authorId: FieldOutputTypes['public']['Post']['authorId'];
     content: FieldOutputTypes['public']['Post']['content'];
+    coverAssetId: FieldOutputTypes['public']['Post']['coverAssetId'];
     createdAt: FieldOutputTypes['public']['Post']['createdAt'];
     excerpt: FieldOutputTypes['public']['Post']['excerpt'];
     featuredImage: FieldOutputTypes['public']['Post']['featuredImage'];
@@ -325,7 +341,9 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Post']['updatedAt'];
     author: public_User;
     categories: public_PostCategory[];
-    readonly [RelationKeys]?: 'author' | 'categories';
+    coverAsset: public_MediaAsset | null;
+    mediaAssets: public_MediaAsset[];
+    readonly [RelationKeys]?: 'author' | 'categories' | 'coverAsset' | 'mediaAssets';
   };
   export type public_PostCategory = {
     categoryId: FieldOutputTypes['public']['PostCategory']['categoryId'];
@@ -365,6 +383,7 @@ export namespace Models {
 export declare const models: {
   public: {
     Category: Models.public_Category;
+    MediaAsset: Models.public_MediaAsset;
     Post: Models.public_Post;
     PostCategory: Models.public_PostCategory;
     Session: Models.public_Session;
@@ -424,6 +443,100 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly MediaAsset: {
+              columns: {
+                readonly altText: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly height: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly mimeType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly objectKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly originalName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly postId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sizeBytes: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly width: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['objectKey'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'MediaAsset_postId_idx_a7a72715';
+                  readonly prefix: 'MediaAsset_postId_idx';
+                  readonly columns: readonly ['postId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaAsset';
+                    readonly columns: readonly ['postId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Post';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Post: {
               columns: {
                 readonly authorId: {
@@ -433,8 +546,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly content: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly coverAssetId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -521,6 +640,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'Post_coverAssetId_idx_1284f621';
+                  readonly prefix: 'Post_coverAssetId_idx';
+                  readonly columns: readonly ['coverAssetId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'Post_isFeatured_publishedAt_idx_93dc1884';
                   readonly prefix: 'Post_isFeatured_publishedAt_idx';
                   readonly columns: readonly ['isFeatured', 'publishedAt'];
@@ -534,6 +659,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Post';
+                    readonly columns: readonly ['coverAssetId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MediaAsset';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -773,6 +910,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Category: { readonly namespace: 'public' & NamespaceId; readonly model: 'Category' };
+    readonly MediaAsset: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MediaAsset';
+    };
     readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
     readonly PostCategory: {
       readonly namespace: 'public' & NamespaceId;
@@ -827,6 +968,89 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly MediaAsset: {
+            readonly fields: {
+              readonly altText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly height: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly objectKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly originalName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly postId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sizeBytes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly width: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly coverFor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['coverAssetId'];
+                };
+              };
+              readonly post: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['postId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MediaAsset';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly altText: { readonly column: 'altText' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly height: { readonly column: 'height' };
+                readonly id: { readonly column: 'id' };
+                readonly mimeType: { readonly column: 'mimeType' };
+                readonly objectKey: { readonly column: 'objectKey' };
+                readonly originalName: { readonly column: 'originalName' };
+                readonly postId: { readonly column: 'postId' };
+                readonly sizeBytes: { readonly column: 'sizeBytes' };
+                readonly width: { readonly column: 'width' };
+              };
+            };
+          };
           readonly Post: {
             readonly fields: {
               readonly authorId: {
@@ -835,7 +1059,11 @@ type ContractBase = Omit<
               };
               readonly content: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly coverAssetId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -907,6 +1135,29 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['postId'];
                 };
               };
+              readonly coverAsset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaAsset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['coverAssetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly mediaAssets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MediaAsset';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['postId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Post';
@@ -914,6 +1165,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly authorId: { readonly column: 'authorId' };
                 readonly content: { readonly column: 'content' };
+                readonly coverAssetId: { readonly column: 'coverAssetId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly excerpt: { readonly column: 'excerpt' };
                 readonly featuredImage: { readonly column: 'featuredImage' };
@@ -1156,6 +1408,18 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'MediaAsset';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

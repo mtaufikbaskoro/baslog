@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, BookOpen, CirclePlus, FileText, FolderOpen, Search, Users } from 'lucide-react';
 import { Suspense } from 'react';
+import { io } from 'next/cache';
 import { requireAdmin } from '@/app/lib/session';
 import { db } from '@/src/prisma/db';
 import { LocalDate } from '@/components/local-date';
@@ -10,6 +11,7 @@ export default function AdminPage() {
 }
 
 async function AdminContent() {
+  await io();
   const user = await requireAdmin();
   const [posts, published, categories, users] = await Promise.all([
     db.orm.public.Post.all(),
@@ -17,7 +19,7 @@ async function AdminContent() {
     db.orm.public.Category.all(),
     db.orm.public.User.all(),
   ]);
-  const recentPosts = [...posts].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()).slice(0, 6);
+  const recentPosts = [...posts].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, 6);
 
   return (
     <section id="overview" className="mx-auto max-w-[1400px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10">

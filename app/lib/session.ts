@@ -2,6 +2,7 @@ import 'server-only';
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { io } from 'next/cache';
 import { db } from '@/src/prisma/db';
 
 const secret = process.env.SESSION_SECRET;
@@ -24,6 +25,7 @@ export async function createSession(userId: number) {
 }
 
 export async function getSessionUser() {
+  await io();
   const token = (await cookies()).get(cookieName)?.value;
   if (!token) return null;
   try {
