@@ -7,7 +7,7 @@ import { unexpectedFailure, type ActionResult } from '../feedback';
 import { deleteMediaObject, uploadMediaFile } from '@/src/lib/minio';
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-type EditorNode = { type: string; text?: string; attrs?: { [key: string]: JsonValue }; content?: EditorNode[] };
+type EditorNode = { type: string; text?: string; marks?: { type: string; attrs?: { [key: string]: JsonValue } }[]; attrs?: { [key: string]: JsonValue }; content?: EditorNode[] };
 type PendingImage = { token: string; file: File; originalName: string; mimeType: string; sizeBytes: number; width: number; height: number; altText: string; role: 'inline' | 'cover' };
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const allowedNodes = new Set(['doc', 'paragraph', 'text', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'horizontalRule', 'hardBreak', 'image', 'codeBlock']);
@@ -21,11 +21,15 @@ function validateDoc(value: unknown, depth = 0): EditorNode {
   const content = node.content === undefined ? undefined : Array.isArray(node.content) ? node.content.map((child) => validateDoc(child, depth + 1)) : (() => { throw new Error('Isi artikel tidak valid.'); })();
   if (node.type === 'text' && typeof node.text !== 'string') throw new Error('Isi artikel tidak valid.');
   if (node.marks !== undefined && (!Array.isArray(node.marks) || node.marks.some((mark) => !mark || typeof mark !== 'object' || !allowedMarks.has((mark as { type?: string }).type ?? '')))) throw new Error('Isi artikel memiliki format yang tidak didukung.');
+  const marks = Array.isArray(node.marks) ? node.marks.map((mark) => {
+    const item = mark as Record<string, unknown>;
+    return { type: item.type as string, ...(item.attrs && typeof item.attrs === 'object' && !Array.isArray(item.attrs) ? { attrs: item.attrs as { [key: string]: JsonValue } } : {}) };
+  }) : undefined;
   if (node.type === 'image') {
     const attrs = node.attrs;
     if (!attrs || typeof attrs !== 'object' || (typeof (attrs as Record<string, unknown>).pendingToken !== 'string' && !Number.isInteger((attrs as Record<string, unknown>).assetId)) || typeof (attrs as Record<string, unknown>).alt !== 'string') throw new Error('Gambar dalam artikel tidak valid.');
   }
-  return { type: node.type, ...(typeof node.text === 'string' ? { text: node.text } : {}), ...(node.attrs && typeof node.attrs === 'object' ? { attrs: node.attrs as { [key: string]: JsonValue } } : {}), ...(content ? { content } : {}) };
+  return { type: node.type, ...(typeof node.text === 'string' ? { text: node.text } : {}), ...(marks ? { marks } : {}), ...(node.attrs && typeof node.attrs === 'object' ? { attrs: node.attrs as { [key: string]: JsonValue } } : {}), ...(content ? { content } : {}) };
 }
 
 function readInput(formData: FormData) {
