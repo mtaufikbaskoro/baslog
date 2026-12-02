@@ -17,8 +17,8 @@ export async function POST(request: Request) {
     const height = data.height == null ? null : Number(data.height);
     const originalName = typeof data.originalName === 'string' ? data.originalName.slice(0, 255) : null;
     const altText = typeof data.altText === 'string' ? data.altText.slice(0, 500) : null;
-    if (!Number.isInteger(postId) || postId < 1 || typeof mimeType !== 'string' || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mimeType) || !Number.isInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > 8 * 1024 * 1024) {
-      return NextResponse.json({ message: 'Gunakan gambar JPEG, PNG, WebP, atau GIF dengan ukuran maksimal 8 MB.' }, { status: 400 });
+    if (!Number.isInteger(postId) || postId < 1 || typeof mimeType !== 'string' || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType) || !Number.isInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > 1024 * 1024) {
+      return NextResponse.json({ message: 'Gunakan gambar JPEG, PNG, atau WebP dengan ukuran maksimal 1 MB.' }, { status: 400 });
     }
     if (![width, height].every((value) => value === null || (Number.isInteger(value) && value > 0 && value <= 12000))) return NextResponse.json({ message: 'Dimensi gambar tidak valid.' }, { status: 400 });
     const post = await db.orm.public.Post.where({ id: postId }).first();
