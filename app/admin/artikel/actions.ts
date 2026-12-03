@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { unexpectedFailure, type ActionResult } from '../feedback';
-import { deleteMediaObject, uploadMediaFile } from '@/src/lib/minio';
+import { deleteMediaObject, uploadMediaFile } from '@/src/lib/media-storage';
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 type EditorNode = { type: string; text?: string; marks?: { type: string; attrs?: { [key: string]: JsonValue } }[]; attrs?: { [key: string]: JsonValue }; content?: EditorNode[] };

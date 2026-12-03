@@ -1,14 +1,8 @@
-import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { NextResponse } from 'next/server';
 import { connection } from 'next/server';
 import { db } from '@/src/prisma/db';
 import { getSessionUser } from '@/src/lib/session';
-
-const client = () => {
-  const { MINIO_ENDPOINT, MINIO_BUCKET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY } = process.env;
-  if (!MINIO_ENDPOINT || !MINIO_BUCKET || !MINIO_ACCESS_KEY || !MINIO_SECRET_KEY) throw new Error('Media storage unavailable.');
-  return { s3: new S3Client({ endpoint: MINIO_ENDPOINT, region: process.env.MINIO_REGION || 'us-east-1', forcePathStyle: true, credentials: { accessKeyId: MINIO_ACCESS_KEY, secretAccessKey: MINIO_SECRET_KEY } }), bucket: MINIO_BUCKET };
-};
+import { downloadMediaObject } from '@/src/lib/media-storage';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ key: string[] }> }) {
   try {
@@ -24,10 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
       const user = await getSessionUser();
       if (!user || user.role !== 'admin') return new Response('Not found', { status: 404 });
     }
-    const { s3, bucket } = client();
-    const object = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
-    if (!object.Body) return new Response('Not found', { status: 404 });
-    const body = await object.Body.transformToByteArray();
+    const body = await downloadMediaObject(key);
     const arrayBuffer = new Uint8Array(body).buffer as ArrayBuffer;
     return new NextResponse(arrayBuffer, { headers: { 'Content-Type': asset.mimeType, 'Content-Length': String(body.byteLength), 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
   } catch {

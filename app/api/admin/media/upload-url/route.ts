@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
-import { createMediaKey, createUploadUrl } from '@/src/lib/minio';
+import { createMediaKey, createUploadUrl } from '@/src/lib/media-storage';
 
 export async function POST(request: Request) {
   try {
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const asset = await db.orm.public.MediaAsset.create({ objectKey: key, originalName, mimeType, sizeBytes: BigInt(sizeBytes), width, height, altText, postId });
     return NextResponse.json({ assetId: asset.id, key, uploadUrl });
   } catch (error) {
-    if (error instanceof Error && error.message === 'MinIO is not configured.') {
+    if (error instanceof Error && ['MinIO is not configured.', 'Supabase Storage is not configured.'].includes(error.message)) {
       return NextResponse.json({ message: 'Penyimpanan gambar belum dikonfigurasi.' }, { status: 503 });
     }
     return NextResponse.json({ message: 'Upload gambar gagal disiapkan. Silakan coba lagi.' }, { status: 500 });
