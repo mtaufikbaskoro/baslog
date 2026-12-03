@@ -4,22 +4,32 @@ Baslog is a Next.js application. It can run locally with Node.js or as a Docker 
 
 ## Run with Docker
 
-Requirements: Docker Engine/Desktop with Compose support, plus PostgreSQL 15+ and a media storage provider. Compose starts the app and its one-shot database initializer; it does not start PostgreSQL or object storage. Supabase can provide both PostgreSQL and Storage, or use external PostgreSQL with MinIO.
+Requirements: Docker Engine/Desktop with Compose support, plus PostgreSQL 15+ and a media storage provider. Compose starts the app; it does not start PostgreSQL or object storage. Supabase can provide both PostgreSQL and Storage, or use external PostgreSQL with MinIO.
 
 1. Create `.env.docker` and set `SESSION_SECRET` to a random value of at least 32 characters. Do not commit this file.
 2. Configure the database and media provider:
    - **Supabase:** set `DATABASE_URL` to the Supabase PostgreSQL connection string. Set `MEDIA_STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`; create the bucket first. Keep the service-role key server-only and never expose it via a `NEXT_PUBLIC_` variable.
    - **External PostgreSQL + MinIO:** set `DATABASE_URL` to PostgreSQL and configure `MINIO_ENDPOINT`, `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and `MINIO_PUBLIC_BASE_URL`. `MEDIA_STORAGE_PROVIDER=minio` is the default.
-   - Initialize Supabase schema using the reviewed Prisma workflow or SQL editor. Do not run `db-init` on production without reviewing its effects.
-3. Build and start the app:
+   - For schema changes, review the migrations and run the manual migration service (next step) against the intended database. Do not run migrations automatically during app startup.
+3. Apply pending migrations explicitly when needed:
 
    ```bash
-   docker compose --env-file .env.docker up --build
+   docker compose --env-file .env.docker run --rm db-migrate
    ```
 
-   Compose runs the one-shot database initializer before the app. For an already provisioned Supabase or production database, start only the app with `docker compose --env-file .env.docker up --build app`. Run `db-init` only for intentional, reviewed schema setup.
+   This one-shot container receives `DATABASE_URL` from `.env.docker` and runs `prisma db migrate`; it is not started by `up` or by the app container. Confirm the database target before running.
 
-4. Open [http://localhost:3000](http://localhost:3000). For MinIO, configure its app endpoint and browser-accessible base URL. Supabase media is served through the app's media route.
+   **Supabase:** set `DATABASE_URL` in `.env.docker` to the connection string for the intended Supabase project, then run the command above from the repository root. Use a database connection and role that can apply DDL migrations (direct connection is recommended when reachable; otherwise use a Supabase pooler mode suitable for migrations). Run this once per target database/environment after reviewing the pending migration. Do not use the Supabase browser publishable/anon key as `DATABASE_URL`.
+
+4. Build and start the app:
+
+   ```bash
+   docker compose --env-file .env.docker up --build app
+   ```
+
+    The app starts independently; it does not run database migrations on each rebuild or restart.
+
+5. Open [http://localhost:3000](http://localhost:3000). For MinIO, configure its app endpoint and browser-accessible base URL. Supabase media is served through the app's media route.
 
 Stop with `Ctrl+C`, or run `docker compose --env-file .env.docker down`. Supabase manages its database and Storage; MinIO data remains managed by its external service.
 
