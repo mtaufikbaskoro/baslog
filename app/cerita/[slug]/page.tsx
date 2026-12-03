@@ -11,7 +11,7 @@ function renderNode(node: ContentNode, index: number): React.ReactNode {
   const children = node.content?.map((child, childIndex) => <Fragment key={childIndex}>{renderNode(child, childIndex)}</Fragment>);
   switch (node.type) {
     case 'doc': return <div key={index}>{children}</div>;
-    case 'paragraph': return <p key={index} className={!node.content?.length ? 'my-4 min-h-6' : undefined}>{children?.length ? children : <br />}</p>;
+    case 'paragraph': return <p key={index} className="my-6">{children?.length ? children : <br />}</p>;
     case 'text': {
       let text: React.ReactNode = node.text ?? '';
       const marks = (node as ContentNode & { marks?: { type: string; attrs?: Record<string, unknown> }[] }).marks ?? [];
