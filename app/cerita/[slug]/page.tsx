@@ -2,15 +2,16 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { io } from 'next/cache';
 import { Suspense } from 'react';
+import { Fragment } from 'react';
 import { db } from '@/src/prisma/db';
 
 type ContentNode = { type: string; text?: string; attrs?: Record<string, unknown>; content?: ContentNode[] };
 
 function renderNode(node: ContentNode, index: number): React.ReactNode {
-  const children = node.content?.map((child, childIndex) => <span key={childIndex}>{renderNode(child, childIndex)}</span>);
+  const children = node.content?.map((child, childIndex) => <Fragment key={childIndex}>{renderNode(child, childIndex)}</Fragment>);
   switch (node.type) {
     case 'doc': return <div key={index}>{children}</div>;
-    case 'paragraph': return <p key={index}>{children}</p>;
+    case 'paragraph': return <p key={index} className={!node.content?.length ? 'my-4 min-h-6' : undefined}>{children?.length ? children : <br />}</p>;
     case 'text': {
       let text: React.ReactNode = node.text ?? '';
       const marks = (node as ContentNode & { marks?: { type: string; attrs?: Record<string, unknown> }[] }).marks ?? [];
@@ -23,7 +24,7 @@ function renderNode(node: ContentNode, index: number): React.ReactNode {
         else if (mark.type === 'link' && typeof mark.attrs?.href === 'string') {
           try {
             const url = new URL(mark.attrs.href);
-            if (url.protocol === 'https:' || url.protocol === 'http:') text = <a href={url.toString()} rel="nofollow noopener noreferrer">{text}</a>;
+            if (url.protocol === 'https:' || url.protocol === 'http:' || url.protocol === 'mailto:' || url.protocol === 'tel:') text = <a href={url.toString()} target={url.protocol === 'http:' || url.protocol === 'https:' ? '_blank' : undefined} rel="nofollow noopener noreferrer" className="relative z-10 inline text-[#8b5e49] underline decoration-[#bd6849] underline-offset-2 hover:text-[#bd6849]">{text}</a>;
           } catch { /* Invalid links are rendered as plain text. */ }
         }
       }
@@ -65,5 +66,5 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
     ? await db.orm.public.Category.where((category) => category.id.in(categoryLinks.map(({ categoryId }) => categoryId))).orderBy((category) => category.name.asc()).all()
     : [];
   const content = post.content as ContentNode | null;
-  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="text-xs text-[#8b5e49]">← Baslog</Link><article className="mt-8"><div className="flex flex-wrap items-center gap-2">{categories.map((category) => <span key={category.id} className="rounded-full bg-[#f1f0eb] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8b5e49]">{category.name}</span>)}<p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p></div><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none">{content ? renderNode(content, 0) : null}</div></article></main>;
+  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="text-xs text-[#8b5e49]">← Baslog</Link><article className="mt-8"><div className="flex flex-wrap items-center gap-2">{categories.map((category) => <span key={category.id} className="rounded-full bg-[#f1f0eb] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8b5e49]">{category.name}</span>)}<p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p></div><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none [&_a]:pointer-events-auto [&_a]:cursor-pointer [&_a]:text-[#8b5e49] [&_a]:underline [&_a]:decoration-[#bd6849] [&_a]:underline-offset-2 [&_a:hover]:text-[#bd6849] [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1">{content ? renderNode(content, 0) : null}</div></article></main>;
 }

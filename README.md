@@ -1,4 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baslog
+
+Baslog is a Next.js application. It can run locally with Node.js or as a Docker Compose stack.
+
+## Run with Docker
+
+Requirements: Docker Engine/Desktop with Compose support, plus PostgreSQL 15+ and a media storage provider. Compose starts the app and its one-shot database initializer; it does not start PostgreSQL or object storage. Supabase can provide both PostgreSQL and Storage, or use external PostgreSQL with MinIO.
+
+1. Create `.env.docker` and set `SESSION_SECRET` to a random value of at least 32 characters. Do not commit this file.
+2. Configure the database and media provider:
+   - **Supabase:** set `DATABASE_URL` to the Supabase PostgreSQL connection string. Set `MEDIA_STORAGE_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`; create the bucket first. Keep the service-role key server-only and never expose it via a `NEXT_PUBLIC_` variable.
+   - **External PostgreSQL + MinIO:** set `DATABASE_URL` to PostgreSQL and configure `MINIO_ENDPOINT`, `MINIO_BUCKET`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, and `MINIO_PUBLIC_BASE_URL`. `MEDIA_STORAGE_PROVIDER=minio` is the default.
+   - Initialize Supabase schema using the reviewed Prisma workflow or SQL editor. Do not run `db-init` on production without reviewing its effects.
+3. Build and start the app:
+
+   ```bash
+   docker compose --env-file .env.docker up --build
+   ```
+
+   Compose runs the one-shot database initializer before the app. For an already provisioned Supabase or production database, start only the app with `docker compose --env-file .env.docker up --build app`. Run `db-init` only for intentional, reviewed schema setup.
+
+4. Open [http://localhost:3000](http://localhost:3000). For MinIO, configure its app endpoint and browser-accessible base URL. Supabase media is served through the app's media route.
+
+Stop with `Ctrl+C`, or run `docker compose --env-file .env.docker down`. Supabase manages its database and Storage; MinIO data remains managed by its external service.
+
+To build only the production application image, run `docker build -t baslog .`. The image expects PostgreSQL and media storage to be supplied externally through environment variables.
+
+Do not commit `.env.docker` or put real secrets in the image. For production, use deployment secrets and a TLS-terminating reverse proxy. Check current Supabase plan limits for storage and egress before relying on the Free plan.
+
+### Create an admin account
+
+After the database schema has been initialized, create an admin account using the database configured in `.env.docker`:
+
+```bash
+node --env-file=.env.docker --import=tsx scripts/create-account.ts
+```
+
+The script prompts for an email, optional username and name, and a password of at least 12 characters. It stores a password hash and creates the account with the `admin` role. Confirm that `DATABASE_URL` points to the intended database before running it. Do not pass passwords or database credentials as command-line arguments.
 
 ## Getting Started
 

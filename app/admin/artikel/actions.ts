@@ -4,10 +4,10 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { unexpectedFailure, type ActionResult } from '../feedback';
-import { deleteMediaObject, uploadMediaFile } from '@/src/lib/minio';
+import { deleteMediaObject, uploadMediaFile } from '@/src/lib/media-storage';
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
-type EditorNode = { type: string; text?: string; attrs?: { [key: string]: JsonValue }; content?: EditorNode[] };
+type EditorNode = { type: string; text?: string; marks?: { type: string; attrs?: { [key: string]: JsonValue } }[]; attrs?: { [key: string]: JsonValue }; content?: EditorNode[] };
 type PendingImage = { token: string; file: File; originalName: string; mimeType: string; sizeBytes: number; width: number; height: number; altText: string; role: 'inline' | 'cover' };
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const allowedNodes = new Set(['doc', 'paragraph', 'text', 'heading', 'bulletList', 'orderedList', 'listItem', 'blockquote', 'horizontalRule', 'hardBreak', 'image', 'codeBlock']);
@@ -21,11 +21,15 @@ function validateDoc(value: unknown, depth = 0): EditorNode {
   const content = node.content === undefined ? undefined : Array.isArray(node.content) ? node.content.map((child) => validateDoc(child, depth + 1)) : (() => { throw new Error('Isi artikel tidak valid.'); })();
   if (node.type === 'text' && typeof node.text !== 'string') throw new Error('Isi artikel tidak valid.');
   if (node.marks !== undefined && (!Array.isArray(node.marks) || node.marks.some((mark) => !mark || typeof mark !== 'object' || !allowedMarks.has((mark as { type?: string }).type ?? '')))) throw new Error('Isi artikel memiliki format yang tidak didukung.');
+  const marks = Array.isArray(node.marks) ? node.marks.map((mark) => {
+    const item = mark as Record<string, unknown>;
+    return { type: item.type as string, ...(item.attrs && typeof item.attrs === 'object' && !Array.isArray(item.attrs) ? { attrs: item.attrs as { [key: string]: JsonValue } } : {}) };
+  }) : undefined;
   if (node.type === 'image') {
     const attrs = node.attrs;
     if (!attrs || typeof attrs !== 'object' || (typeof (attrs as Record<string, unknown>).pendingToken !== 'string' && !Number.isInteger((attrs as Record<string, unknown>).assetId)) || typeof (attrs as Record<string, unknown>).alt !== 'string') throw new Error('Gambar dalam artikel tidak valid.');
   }
-  return { type: node.type, ...(typeof node.text === 'string' ? { text: node.text } : {}), ...(node.attrs && typeof node.attrs === 'object' ? { attrs: node.attrs as { [key: string]: JsonValue } } : {}), ...(content ? { content } : {}) };
+  return { type: node.type, ...(typeof node.text === 'string' ? { text: node.text } : {}), ...(marks ? { marks } : {}), ...(node.attrs && typeof node.attrs === 'object' ? { attrs: node.attrs as { [key: string]: JsonValue } } : {}), ...(content ? { content } : {}) };
 }
 
 function readInput(formData: FormData) {
@@ -42,7 +46,7 @@ function readInput(formData: FormData) {
     if (!item || typeof item !== 'object') throw new Error('Data gambar sementara tidak valid.');
     const record = item as Record<string, unknown>;
     const file = formData.get(`pendingFile:${String(record.token ?? '')}`);
-    if (!(file instanceof File) || !/^[a-zA-Z0-9_-]{1,80}$/.test(String(record.token)) || pendingImages.some((image) => image.token === record.token) || !['inline', 'cover'].includes(String(record.role)) || !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type) || file.size < 1 || file.size > 8 * 1024 * 1024 || !Number.isInteger(record.width) || Number(record.width) < 1 || Number(record.width) > 12000 || !Number.isInteger(record.height) || Number(record.height) < 1 || Number(record.height) > 12000) throw new Error('Data gambar sementara tidak valid.');
+    if (!(file instanceof File) || !/^[a-zA-Z0-9_-]{1,80}$/.test(String(record.token)) || pendingImages.some((image) => image.token === record.token) || !['inline', 'cover'].includes(String(record.role)) || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size < 1 || file.size > 1024 * 1024 || !Number.isInteger(record.width) || Number(record.width) < 1 || Number(record.width) > 12000 || !Number.isInteger(record.height) || Number(record.height) < 1 || Number(record.height) > 12000) throw new Error('Data gambar sementara tidak valid.');
     pendingImages.push({ token: String(record.token), file, originalName: file.name.slice(0, 255), mimeType: file.type, sizeBytes: file.size, width: Number(record.width), height: Number(record.height), altText: String(record.altText ?? file.name).slice(0, 500), role: record.role as PendingImage['role'] });
     totalPendingBytes += file.size;
     if (totalPendingBytes > 24 * 1024 * 1024) throw new Error('Total ukuran gambar maksimal 24 MB per penyimpanan.');
