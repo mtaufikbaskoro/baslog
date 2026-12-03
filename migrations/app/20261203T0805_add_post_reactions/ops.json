@@ -1,0 +1,295 @@
+[
+  {
+    "id": "table.PostReaction",
+    "label": "Create table \"PostReaction\"",
+    "summary": "Creates table \"PostReaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PostReaction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PostReaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PostReaction\"",
+        "sql": "CREATE TABLE \"public\".\"PostReaction\" (\n  \"browserId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"postId\" int4 NOT NULL,\n  \"reaction\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PostReaction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PostReaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.PostReaction.PostReaction_postId_browserId_key",
+    "label": "Add unique constraint on \"PostReaction\" (postId, browserId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PostReaction_postId_browserId_key",
+        "table": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PostReaction_postId_browserId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PostReaction_postId_browserId_key",
+          "public",
+          "\"public\".\"PostReaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PostReaction_postId_browserId_key\" on \"PostReaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PostReaction_postId_browserId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PostReaction\" ADD CONSTRAINT \"PostReaction_postId_browserId_key\" UNIQUE (\"postId\", \"browserId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PostReaction_postId_browserId_key\" exists on (postId, browserId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PostReaction_postId_browserId_key",
+          "public",
+          "\"public\".\"PostReaction\"",
+          "u",
+          "[\"postId\",\"browserId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PostReaction.PostReaction_createdAt_idx_9575dbd7",
+    "label": "Create index \"PostReaction_createdAt_idx_9575dbd7\" on \"PostReaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PostReaction_createdAt_idx_9575dbd7",
+        "table": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PostReaction_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_createdAt_idx_9575dbd7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PostReaction_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PostReaction_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"PostReaction_createdAt_idx_9575dbd7\" ON \"public\".\"PostReaction\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PostReaction_createdAt_idx_9575dbd7\" exists on \"PostReaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_createdAt_idx_9575dbd7\"",
+          "i",
+          "I",
+          "\"public\".\"PostReaction\"",
+          "btree",
+          "[\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PostReaction.PostReaction_postId_idx_a7a72715",
+    "label": "Create index \"PostReaction_postId_idx_a7a72715\" on \"PostReaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PostReaction_postId_idx_a7a72715",
+        "table": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PostReaction_postId_idx_a7a72715\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_postId_idx_a7a72715\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PostReaction_postId_idx_a7a72715\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PostReaction_postId_idx_a7a72715\"",
+        "sql": "CREATE INDEX \"PostReaction_postId_idx_a7a72715\" ON \"public\".\"PostReaction\" (\"postId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PostReaction_postId_idx_a7a72715\" exists on \"PostReaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_postId_idx_a7a72715\"",
+          "i",
+          "I",
+          "\"public\".\"PostReaction\"",
+          "btree",
+          "[\"postId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PostReaction.PostReaction_postId_reaction_idx_664a9d51",
+    "label": "Create index \"PostReaction_postId_reaction_idx_664a9d51\" on \"PostReaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PostReaction_postId_reaction_idx_664a9d51",
+        "table": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PostReaction_postId_reaction_idx_664a9d51\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_postId_reaction_idx_664a9d51\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PostReaction_postId_reaction_idx_664a9d51\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PostReaction_postId_reaction_idx_664a9d51\"",
+        "sql": "CREATE INDEX \"PostReaction_postId_reaction_idx_664a9d51\" ON \"public\".\"PostReaction\" (\"postId\", \"reaction\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PostReaction_postId_reaction_idx_664a9d51\" exists on \"PostReaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PostReaction_postId_reaction_idx_664a9d51\"",
+          "i",
+          "I",
+          "\"public\".\"PostReaction\"",
+          "btree",
+          "[\"postId\",\"reaction\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PostReaction.PostReaction_postId_fkey",
+    "label": "Add foreign key \"PostReaction_postId_fkey\" on \"PostReaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PostReaction_postId_fkey",
+        "table": "PostReaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PostReaction_postId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PostReaction_postId_fkey",
+          "public",
+          "\"public\".\"PostReaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PostReaction_postId_fkey\" on \"PostReaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PostReaction_postId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PostReaction\"\nADD CONSTRAINT \"PostReaction_postId_fkey\"\nFOREIGN KEY (\"postId\")\nREFERENCES \"public\".\"Post\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PostReaction_postId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PostReaction_postId_fkey",
+          "public",
+          "\"public\".\"PostReaction\"",
+          "f",
+          "[\"postId\"]",
+          "\"public\".\"Post\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

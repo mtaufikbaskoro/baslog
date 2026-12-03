@@ -11,13 +11,14 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
-# Prisma CLI is a dev dependency, so keep schema initialization in a dedicated
-# one-shot image rather than shipping the CLI in the production runtime image.
-FROM base AS db-init
+# Prisma CLI and migration history live only in this manual, one-shot target;
+# neither is shipped in the production runtime image.
+FROM base AS db-migrate
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json package-lock.json prisma.config.ts ./
 COPY src/prisma ./src/prisma
-CMD ["npx", "prisma", "db", "init"]
+COPY migrations ./migrations
+CMD ["npx", "prisma", "db", "migrate"]
 
 FROM base AS runner
 ENV NODE_ENV=production \

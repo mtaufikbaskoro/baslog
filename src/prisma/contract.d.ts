@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2334db51d48f27dc68d790415ba74937bd75b9fdefdc34d86063ba63374d4515'>;
+  StorageHashBase<'2a519441f5377190bd1266efe53af61e21ea1483aab3cd2a3f42768d0171b57e'>;
 export type ExecutionHash =
-  ExecutionHashBase<'02f3eef182a3749c1a330553042f1582659cce64e9c2fbc44ceba62063574f73'>;
+  ExecutionHashBase<'951bed2072da35b6fda70702eb5689e0e9b0dd83f081a83e0f20c5aa0c006eb8'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -343,7 +343,8 @@ export namespace Models {
     categories: public_PostCategory[];
     coverAsset: public_MediaAsset | null;
     mediaAssets: public_MediaAsset[];
-    readonly [RelationKeys]?: 'author' | 'categories' | 'coverAsset' | 'mediaAssets';
+    reactions: public_PostReaction[];
+    readonly [RelationKeys]?: 'author' | 'categories' | 'coverAsset' | 'mediaAssets' | 'reactions';
   };
   export type public_PostCategory = {
     categoryId: FieldOutputTypes['public']['PostCategory']['categoryId'];
@@ -351,6 +352,16 @@ export namespace Models {
     category: public_Category;
     post: public_Post;
     readonly [RelationKeys]?: 'category' | 'post';
+  };
+  export type public_PostReaction = {
+    browserId: FieldOutputTypes['public']['PostReaction']['browserId'];
+    createdAt: FieldOutputTypes['public']['PostReaction']['createdAt'];
+    id: FieldOutputTypes['public']['PostReaction']['id'];
+    postId: FieldOutputTypes['public']['PostReaction']['postId'];
+    reaction: FieldOutputTypes['public']['PostReaction']['reaction'];
+    updatedAt: FieldOutputTypes['public']['PostReaction']['updatedAt'];
+    post: public_Post;
+    readonly [RelationKeys]?: 'post';
   };
   export type public_Session = {
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
@@ -386,6 +397,7 @@ export declare const models: {
     MediaAsset: Models.public_MediaAsset;
     Post: Models.public_Post;
     PostCategory: Models.public_PostCategory;
+    PostReaction: Models.public_PostReaction;
     Session: Models.public_Session;
     SiteSetting: Models.public_SiteSetting;
     User: Models.public_User;
@@ -743,6 +755,89 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PostReaction: {
+              columns: {
+                readonly browserId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly postId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reaction: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['postId', 'browserId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PostReaction_createdAt_idx_9575dbd7';
+                  readonly prefix: 'PostReaction_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PostReaction_postId_idx_a7a72715';
+                  readonly prefix: 'PostReaction_postId_idx';
+                  readonly columns: readonly ['postId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PostReaction_postId_reaction_idx_664a9d51';
+                  readonly prefix: 'PostReaction_postId_reaction_idx';
+                  readonly columns: readonly ['postId', 'reaction'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PostReaction';
+                    readonly columns: readonly ['postId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Post';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Session: {
               columns: {
                 readonly createdAt: {
@@ -918,6 +1013,10 @@ type ContractBase = Omit<
     readonly PostCategory: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PostCategory';
+    };
+    readonly PostReaction: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PostReaction';
     };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly SiteSetting: {
@@ -1158,6 +1257,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['postId'];
                 };
               };
+              readonly reactions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PostReaction';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['postId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Post';
@@ -1218,6 +1328,65 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly postId: { readonly column: 'postId' };
+              };
+            };
+          };
+          readonly PostReaction: {
+            readonly fields: {
+              readonly browserId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly postId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reaction: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly post: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['postId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PostReaction';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly browserId: { readonly column: 'browserId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly postId: { readonly column: 'postId' };
+                readonly reaction: { readonly column: 'reaction' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1445,6 +1614,35 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Post';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PostReaction';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PostReaction';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
