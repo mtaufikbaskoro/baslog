@@ -37,6 +37,7 @@ model Post {
   author        User               @relation(fields: [authorId], references: [id])
   authorId      Int
   categories    PostCategory[]
+  reactions     PostReaction[]
   mediaAssets   MediaAsset[]       @relation("PostMediaAssets")
   createdAt     DateTime           @default(now()) @onCreate(now())
   updatedAt     temporal.UpdatedAt
@@ -44,6 +45,20 @@ model Post {
   @@index([authorId, createdAt])
   @@index([publishedAt])
   @@index([isFeatured, publishedAt])
+}
+
+model PostReaction {
+  id          Int      @id @default(autoincrement())
+  post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId      Int
+  browserId   String
+  reaction    String
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([postId, browserId])
+  @@index([postId, reaction])
+  @@index([createdAt])
 }
 
 model MediaAsset {
