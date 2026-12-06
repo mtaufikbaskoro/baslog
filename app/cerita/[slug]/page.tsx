@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { io } from 'next/cache';
 import { Suspense } from 'react';
 import { Fragment } from 'react';
+import FadeImage from '@/components/fade-image';
 import { db } from '@/src/prisma/db';
 import ReactionControls from './reaction-controls';
 
@@ -50,7 +51,7 @@ function renderNode(node: ContentNode, index: number): React.ReactNode {
 
 async function ArticleImage({ id, alt }: { id: number; alt: string }) {
   const asset = await db.orm.public.MediaAsset.where({ id }).first();
-  return asset ? <img src={`/api/media/${encodeURIComponent(asset.objectKey)}`} alt={alt || asset.altText || ''} className="my-6 h-auto max-w-full rounded-lg" /> : null;
+  return asset ? <FadeImage src={`/api/media/${encodeURIComponent(asset.objectKey)}`} alt={alt || asset.altText || ''} width={1200} height={800} sizes="(max-width: 768px) 100vw, 768px" quality={75} className="my-6 h-auto max-w-full rounded-lg" /> : null;
 }
 
 export default function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

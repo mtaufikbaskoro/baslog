@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
     }
     const body = await downloadMediaObject(key);
     const arrayBuffer = new Uint8Array(body).buffer as ArrayBuffer;
-    return new NextResponse(arrayBuffer, { headers: { 'Content-Type': asset.mimeType, 'Content-Length': String(body.byteLength), 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+    return new NextResponse(arrayBuffer, { headers: { 'Content-Type': asset.mimeType, 'Content-Length': String(body.byteLength), 'Cache-Control': post.publishedAt ? 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' : 'private, no-store', 'X-Content-Type-Options': 'nosniff' } });
   } catch {
     return new Response('Media unavailable', { status: 503 });
   }
