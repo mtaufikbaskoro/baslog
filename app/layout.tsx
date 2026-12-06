@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/src/lib/utils";
 import { getSite, getSiteMetadata } from "@/src/lib/site";
 import CookieConsent from "./cookie-consent";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}<CookieConsent /></body>
+      <body className="min-h-full flex flex-col">{children}<CookieConsent /><Analytics /></body>
     </html>
   );
 }
