@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Cookie } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 const CONSENT_COOKIE = "baslog_cookie_consent";
 const CONSENT_STORAGE = "baslog_cookie_preference";
@@ -14,6 +15,7 @@ function getPreference(): "accepted" | "rejected" | null {
 }
 
 export default function CookieConsent() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -46,7 +48,7 @@ export default function CookieConsent() {
     window.dispatchEvent(new CustomEvent("baslog-cookie-preference", { detail: getPreference() }));
   }, [ready, visible]);
 
-  if (!ready) return null;
+  if (!ready || pathname.startsWith("/admin")) return null;
 
   return (
     <>
