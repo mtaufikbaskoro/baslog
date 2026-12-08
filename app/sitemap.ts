@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
-import { io } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import { db } from '@/src/prisma/db';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  await io();
+  'use cache';
+  cacheLife('hours');
+  cacheTag('sitemap');
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) {

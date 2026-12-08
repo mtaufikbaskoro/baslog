@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import { unexpectedFailure, type ActionResult } from '../feedback';
@@ -95,6 +95,7 @@ async function run(action: 'menambahkan' | 'memperbarui' | 'menghapus', work: ()
     await requireAdmin();
     await work();
     revalidatePath('/'); revalidatePath('/admin'); revalidatePath('/admin/artikel'); revalidatePath('/artikel'); revalidatePath('/cerita');
+    revalidateTag('sitemap', 'max');
     for (const slug of slugs) revalidatePath(`/cerita/${slug}`);
     const verb = action === 'menambahkan' ? 'ditambahkan' : action === 'menghapus' ? 'dihapus' : 'diperbarui';
     return { success: true, message: `Artikel berhasil ${verb}.` };
