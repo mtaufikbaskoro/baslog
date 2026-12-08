@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ArrowUpRight, FileText, FolderOpen, LayoutDashboard, LogOut, Settings2, Users } from 'lucide-react';
+import { ArrowUpRight, FileText, FolderOpen, LayoutDashboard, LogOut, MessageSquare, Settings2, Users } from 'lucide-react';
 import { logout } from '@/app/login/actions';
 import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
@@ -31,7 +31,8 @@ export default function AdminLayout({ children }: Readonly<{ children: React.Rea
 
 async function AdminNavigation() {
   const user = await requireAdmin();
-  const [posts, users] = await Promise.all([db.orm.public.Post.all(), db.orm.public.User.all()]);
+  const [posts, allUsers] = await Promise.all([db.orm.public.Post.all(), db.orm.public.User.all()]);
+  const users = allUsers.filter((account) => account.role !== 'reader');
 
   return <>
     <aside className="fixed inset-y-0 left-0 z-10 hidden w-62 flex-col border-r border-[#e9ebed] bg-white px-5 py-7 lg:flex">
@@ -41,6 +42,7 @@ async function AdminNavigation() {
         <Link href="/admin" prefetch={false} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><LayoutDashboard size={16} /> Dashboard <NavigationLoading /></Link>
         <Link href="/admin/artikel" prefetch={false} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><FileText size={16} /> Artikel <span className="ml-auto rounded-md bg-[#f1f2f0] px-2 py-0.5 text-[10px]">{posts.length}</span><NavigationLoading /></Link>
         <Link href="/admin/kategori" prefetch={false} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><FolderOpen size={16} /> Kategori <NavigationLoading /></Link>
+        <Link href="/admin/komentar" prefetch={false} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><MessageSquare size={16} /> Komentar <NavigationLoading /></Link>
         <Link href="/admin/pengguna" prefetch={false} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[#737a75] hover:bg-[#f7f8f6]"><Users size={16} /> Pengguna <span className="ml-auto rounded-md bg-[#f1f2f0] px-2 py-0.5 text-[10px]">{users.length}</span><NavigationLoading /></Link>
       </nav>
       <p className="mb-3 mt-10 px-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#a1a6a2]">Preferensi</p>

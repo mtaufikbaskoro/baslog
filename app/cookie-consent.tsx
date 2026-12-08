@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Cookie } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -69,7 +70,23 @@ export default function CookieConsent() {
     >
       <h2 className="font-serif text-xl">Penggunaan cookie</h2>
       <p id="cookie-consent-description" className="mt-2 text-sm leading-6 text-[#6e7068]">
-        Baslog menggunakan cookie first-party untuk mengingat persetujuan dan, jika Anda menyetujui, mengingat reaksi anonim di browser ini. Jika menolak, fitur suka/tidak suka dinonaktifkan dan cookie reaksi tidak digunakan. Persetujuan berlaku selama satu tahun.
+        Baslog menggunakan cookie first-party untuk mengingat pilihan ini dan, saat Anda masuk, cookie sesi (HttpOnly) agar akun Anda dikenali. Akun menyimpan email, nama tampilan, reaksi, dan komentar Anda. Verifikasi keamanan{' '}
+        <a
+          href="https://www.cloudflare.com/turnstile-privacy-policy/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#8b5e49] underline decoration-[#bd6849] underline-offset-2 hover:text-[#bd6849]"
+        >
+          Cloudflare Turnstile
+        </a>{' '}
+        dimuat pada halaman masuk, daftar, dan komentar. Lihat{' '}
+        <Link
+          href="/privasi"
+          className="text-[#8b5e49] underline decoration-[#bd6849] underline-offset-2 hover:text-[#bd6849]"
+        >
+          Kebijakan Privasi
+        </Link>{' '}
+        untuk detail selengkapnya. Pilihan ini berlaku selama satu tahun.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
