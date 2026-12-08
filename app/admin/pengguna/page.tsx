@@ -9,7 +9,7 @@ export default function UsersPage() {
 
 async function UsersContent() {
   const admin = await requireAdmin();
-  const users = await db.orm.public.User.orderBy((user) => user.createdAt.desc()).all();
+  const users = (await db.orm.public.User.orderBy((user) => user.createdAt.desc()).all()).filter((account) => account.role !== 'reader');
   return <section className="mx-auto max-w-[1400px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div><p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">Ruang admin</p><h1 className="mt-2 font-serif text-3xl tracking-tight sm:text-[34px]">Pengguna</h1><p className="mt-2 text-[13px] text-[#858b86]">Kelola akun yang memiliki akses ke workspace Baslog.</p></div>

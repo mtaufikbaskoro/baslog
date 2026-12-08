@@ -5,13 +5,14 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { LoginForm } from './login-form';
 import { getSessionUser } from '@/src/lib/session';
+import { safeNext } from '@/src/lib/rate-limit';
 
 export const metadata: Metadata = {
-  title: 'Masuk Admin — Baslog',
+  title: 'Masuk — Baslog',
   robots: { index: false, follow: false },
 };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
     <main className="grid min-h-screen bg-[#f8f7f4] text-[#272923] lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-[#30342d] p-12 text-[#f8f7f4] lg:flex lg:flex-col lg:justify-between lg:p-16">
@@ -26,11 +27,11 @@ export default function LoginPage() {
           <Link href="/" className="mb-12 block font-serif text-2xl font-semibold tracking-tight lg:hidden">Baslog<span className="text-[#bd6849]">.</span></Link>
           <p className="mb-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#bd6849]">SELAMAT DATANG KEMBALI</p>
           <h2 className="font-serif text-4xl tracking-tight">Masuk ke akunmu.</h2>
-          <p className="mt-3 text-sm leading-6 text-[#77786e]">Gunakan kredensial admin untuk melanjutkan ke dashboard.</p>
+          <p className="mt-3 text-sm leading-6 text-[#77786e]">Masuk untuk memberi reaksi dan berkomentar, atau mengelola Baslog bila Anda admin.</p>
           <Suspense fallback={<div className="mt-8 h-52 animate-pulse rounded-xl bg-[#eeede7]" />}>
-            <LoginContent />
+            <LoginContent searchParams={searchParams} />
           </Suspense>
-          <p className="mt-7 text-center text-[11px] leading-5 text-[#96958b]">Akses admin hanya tersedia untuk akun yang telah dibuat oleh pemilik situs.</p>
+          <p className="mt-7 text-center text-[11px] leading-5 text-[#96958b]">Akses dashboard admin hanya tersedia untuk akun yang dibuat oleh pemilik situs.</p>
         </div>
         <p className="text-center text-[10px] text-[#96958b]">© 2026 Baslog</p>
       </section>
@@ -38,7 +39,9 @@ export default function LoginPage() {
   );
 }
 
-async function LoginContent() {
-  if (await getSessionUser()) redirect('/admin');
-  return <LoginForm />;
+async function LoginContent({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeNext((await searchParams).next, '');
+  const user = await getSessionUser();
+  if (user) redirect(user.role === 'admin' ? next || '/admin' : next || '/');
+  return <LoginForm next={next || undefined} />;
 }

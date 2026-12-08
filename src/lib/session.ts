@@ -33,7 +33,8 @@ export async function getSessionUser() {
     if (typeof payload.sessionId !== 'string') return null;
     const session = await db.orm.public.Session.where({ id: payload.sessionId }).first();
     if (!session || session.expiresAt <= new Date()) return null;
-    return await db.orm.public.User.where({ id: session.userId }).first();
+    const user = await db.orm.public.User.where({ id: session.userId }).first();
+    return user && !user.isBanned ? user : null;
   } catch {
     return null;
   }
@@ -46,9 +47,9 @@ export async function requireAdmin() {
   return user;
 }
 
-export async function requireUser() {
+export async function requireUser(next?: string) {
   const user = await getSessionUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(next ? `/login?next=${encodeURIComponent(next)}` : '/login');
   return user;
 }
 

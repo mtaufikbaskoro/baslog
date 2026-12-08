@@ -8,6 +8,10 @@ model User {
   role      String             @default("user")
   name      String?
   posts     Post[]
+  isBanned     Boolean         @default(false)
+  spamStrikes  Int             @default(0)
+  comments     Comment[]
+  reactions    PostReaction[]
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 }
@@ -38,6 +42,7 @@ model Post {
   authorId      Int
   categories    PostCategory[]
   reactions     PostReaction[]
+  comments      Comment[]
   mediaAssets   MediaAsset[]       @relation("PostMediaAssets")
   createdAt     DateTime           @default(now()) @onCreate(now())
   updatedAt     temporal.UpdatedAt
@@ -51,14 +56,38 @@ model PostReaction {
   id          Int      @id @default(autoincrement())
   post        Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   postId      Int
-  browserId   String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
   reaction    String
   createdAt   DateTime @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 
-  @@unique([postId, browserId])
+  @@unique([postId, userId])
   @@index([postId, reaction])
-  @@index([createdAt])
+  @@index([userId])
+}
+
+model Comment {
+  id         Int       @id @default(autoincrement())
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
+  parent     Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId   Int?
+  replies    Comment[] @relation("CommentReplies")
+  body       String
+  status     String    @default("approved")
+  spamScore  Int       @default(0)
+  spamReason String?
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+  deletedAt  DateTime?
+
+  @@index([postId, status, createdAt])
+  @@index([userId])
+  @@index([parentId])
+  @@index([status, createdAt])
 }
 
 model MediaAsset {
