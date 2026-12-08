@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArrowUpRight, FileText, FolderOpen, LayoutDashboard, LogOut, Settings2, Users } from 'lucide-react';
@@ -5,6 +6,11 @@ import { logout } from '@/app/login/actions';
 import { requireAdmin } from '@/src/lib/session';
 import { db } from '@/src/prisma/db';
 import NavigationLoading from './navigation-loading';
+
+export const metadata: Metadata = {
+  title: 'Admin — Baslog',
+  robots: { index: false, follow: false },
+};
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <>

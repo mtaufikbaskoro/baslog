@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import FadeImage from "@/components/fade-image";
 import { db } from "@/src/prisma/db";
-import { getSite, getSiteMetadata } from "@/src/lib/site";
+import { getSite, getSiteMetadata, getSiteUrl } from "@/src/lib/site";
 
 
-export function generateMetadata() {
-  return getSite().then(getSiteMetadata);
+export async function generateMetadata() {
+  return getSiteMetadata(await getSite(), { canonical: "/" });
 }
 
 function Photo({ src, className = "", priority = false, alt = "Foto editorial" }: { src: string; className?: string; priority?: boolean; alt?: string }) {
@@ -45,8 +45,18 @@ async function BlogContent() {
   const assetIds = [...new Set([featuredPost?.coverAssetId, ...latestPosts.map((post) => post.coverAssetId)].filter((id): id is number => id !== null && id !== undefined))];
   const assets = assetIds.length ? await db.orm.public.MediaAsset.where((asset) => asset.id.in(assetIds)).all() : [];
   const assetUrls = new Map(assets.map((asset) => [asset.id, `/api/media/${encodeURIComponent(asset.objectKey)}`]));
+  const siteUrl = getSiteUrl();
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    description: site.seo.description,
+    inLanguage: 'id-ID',
+    ...(siteUrl ? { url: siteUrl.origin } : {}),
+  };
   return (
     <main className="min-h-screen bg-[#f8f7f4] text-[#272923]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }} />
       <div className="border-b border-[#e9e7e1] bg-[#eeede7] px-5 py-2 text-center text-[10px] font-medium uppercase tracking-[.2em] text-[#62645b]">
         {site.announcement} <span className="ml-2">✳</span>
       </div>

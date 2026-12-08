@@ -96,7 +96,8 @@ async function run(action: 'menambahkan' | 'memperbarui' | 'menghapus', work: ()
     await work();
     revalidatePath('/'); revalidatePath('/admin'); revalidatePath('/admin/artikel'); revalidatePath('/artikel'); revalidatePath('/cerita');
     for (const slug of slugs) revalidatePath(`/cerita/${slug}`);
-    return { success: true, message: `Artikel berhasil ${action}.` };
+    const verb = action === 'menambahkan' ? 'ditambahkan' : action === 'menghapus' ? 'dihapus' : 'diperbarui';
+    return { success: true, message: `Artikel berhasil ${verb}.` };
   } catch (error) {
     const message = safeError(error);
     if (message) return { success: false, message };
