@@ -83,9 +83,27 @@ export async function getSite(): Promise<SiteModel> {
   }
 }
 
-export function getSiteMetadata(site: SiteModel = defaultSite): Metadata {
+export function getSiteUrl(): URL | undefined {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  const metadataBase = siteUrl ? new URL(siteUrl) : undefined;
+  if (!siteUrl) return undefined;
+  try {
+    return new URL(siteUrl);
+  } catch {
+    return undefined;
+  }
+}
+
+export function resolveSiteUrl(path: string, siteUrl: URL | undefined = getSiteUrl()): string {
+  if (!siteUrl) return path;
+  try {
+    return new URL(path, siteUrl).toString();
+  } catch {
+    return path;
+  }
+}
+
+export function getSiteMetadata(site: SiteModel = defaultSite, options?: { canonical?: string }): Metadata {
+  const metadataBase = getSiteUrl();
 
   return {
     metadataBase,
@@ -93,7 +111,7 @@ export function getSiteMetadata(site: SiteModel = defaultSite): Metadata {
     description: site.seo.description,
     applicationName: site.name,
     keywords: site.seo.keywords,
-    alternates: { canonical: "/" },
+    ...(options?.canonical ? { alternates: { canonical: options.canonical } } : {}),
     openGraph: {
       title: site.seo.title,
       description: site.seo.description,

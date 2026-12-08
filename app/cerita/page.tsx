@@ -1,10 +1,39 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { io } from 'next/cache';
 import { Suspense } from 'react';
 import { db } from '@/src/prisma/db';
-import { getSite } from '@/src/lib/site';
+import { getSite, getSiteUrl } from '@/src/lib/site';
 import StoriesList from './stories-list';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  const title = `Cerita — ${site.name}`;
+  const description = `Kumpulan cerita dan tulisan yang telah diterbitkan di ${site.name}.`;
+
+  return {
+    metadataBase: getSiteUrl(),
+    title,
+    description,
+    alternates: { canonical: '/cerita' },
+    openGraph: {
+      title,
+      description,
+      url: '/cerita',
+      siteName: site.name,
+      type: 'website',
+      locale: 'id_ID',
+      ...(site.seo.ogImage ? { images: [site.seo.ogImage] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(site.seo.ogImage ? { images: [site.seo.ogImage] } : {}),
+    },
+  };
+}
 
 export default async function StoriesPage() {
   const site = await getSite();

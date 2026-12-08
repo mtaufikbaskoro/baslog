@@ -1,9 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Feather } from 'lucide-react';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { LoginForm } from './login-form';
 import { getSessionUser } from '@/src/lib/session';
+
+export const metadata: Metadata = {
+  title: 'Masuk Admin — Baslog',
+  robots: { index: false, follow: false },
+};
 
 export default function LoginPage() {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { io } from 'next/cache';
@@ -5,7 +6,64 @@ import { Suspense } from 'react';
 import { Fragment } from 'react';
 import FadeImage from '@/components/fade-image';
 import { db } from '@/src/prisma/db';
+import { getSite, getSiteUrl, resolveSiteUrl } from '@/src/lib/site';
 import ReactionControls from './reaction-controls';
+
+async function resolvePostCoverImage(coverAssetId: number | null, featuredImage: string | null, fallback?: string): Promise<string | undefined> {
+  if (coverAssetId) {
+    const asset = await db.orm.public.MediaAsset.where({ id: coverAssetId }).first();
+    if (asset) return `/api/media/${encodeURIComponent(asset.objectKey)}`;
+  }
+  if (featuredImage) {
+    return `https://images.unsplash.com/${featuredImage}?auto=format&fit=crop&w=1200&q=85`;
+  }
+  return fallback;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await io();
+  const { slug } = await params;
+  const [site, post] = await Promise.all([
+    getSite(),
+    db.orm.public.Post.where({ slug }).first(),
+  ]);
+
+  if (!post?.publishedAt) {
+    return {
+      title: `Cerita tidak ditemukan — ${site.name}`,
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const canonical = `/cerita/${encodeURIComponent(post.slug)}`;
+  const title = `${post.title} — ${site.name}`;
+  const description = post.excerpt?.trim() || site.seo.description;
+  const image = await resolvePostCoverImage(post.coverAssetId, post.featuredImage, site.seo.ogImage);
+
+  return {
+    metadataBase: getSiteUrl(),
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      siteName: site.name,
+      type: 'article',
+      locale: 'id_ID',
+      publishedTime: post.publishedAt.toISOString(),
+      modifiedTime: post.updatedAt.toISOString(),
+      ...(image ? { images: [image] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
+  };
+}
 
 type ContentNode = { type: string; text?: string; attrs?: Record<string, unknown>; content?: ContentNode[] };
 
@@ -63,10 +121,33 @@ async function ArticleContent({ params }: { params: Promise<{ slug: string }> })
   const { slug } = await params;
   const post = await db.orm.public.Post.where({ slug }).first();
   if (!post?.publishedAt) notFound();
-  const categoryLinks = await db.orm.public.PostCategory.where({ postId: post.id }).all();
+  const [site, categoryLinks, author, coverImage] = await Promise.all([
+    getSite(),
+    db.orm.public.PostCategory.where({ postId: post.id }).all(),
+    db.orm.public.User.where({ id: post.authorId }).first(),
+    resolvePostCoverImage(post.coverAssetId, post.featuredImage),
+  ]);
   const categories = categoryLinks.length
     ? await db.orm.public.Category.where((category) => category.id.in(categoryLinks.map(({ categoryId }) => categoryId))).orderBy((category) => category.name.asc()).all()
     : [];
+  const siteUrl = getSiteUrl();
+  const canonicalPath = `/cerita/${encodeURIComponent(post.slug)}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    ...(post.excerpt ? { description: post.excerpt } : {}),
+    datePublished: post.publishedAt.toISOString(),
+    dateModified: post.updatedAt.toISOString(),
+    inLanguage: 'id-ID',
+    ...(siteUrl ? { mainEntityOfPage: resolveSiteUrl(canonicalPath, siteUrl) } : {}),
+    author: author?.name
+      ? { '@type': 'Person', name: author.name }
+      : { '@type': 'Organization', name: site.name },
+    publisher: { '@type': 'Organization', name: site.name },
+    ...(coverImage ? { image: resolveSiteUrl(coverImage, siteUrl) } : {}),
+    ...(categories.length ? { articleSection: categories.map((category) => category.name) } : {}),
+  };
   const content = post.content as ContentNode | null;
-  return <main className="mx-auto max-w-3xl px-6 py-12"><Link href="/" className="sticky top-4 z-20 inline-flex rounded-full border border-[#e9e7e1] bg-[#f8f7f4]/95 px-4 py-2 text-xs text-[#8b5e49] shadow-sm backdrop-blur">← Baslog</Link><article className="mt-8"><div className="flex flex-wrap items-center gap-2">{categories.map((category) => <span key={category.id} className="rounded-full bg-[#f1f0eb] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8b5e49]">{category.name}</span>)}<p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p></div><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none [&_a]:pointer-events-auto [&_a]:cursor-pointer [&_a]:text-[#8b5e49] [&_a]:underline [&_a]:decoration-[#bd6849] [&_a:hover]:text-[#bd6849] [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1">{content ? renderNode(content, 0) : null}</div></article><ReactionControls slug={slug} initial={{ likes: 0, dislikes: 0, mine: null }} /></main>;
+  return <main className="mx-auto max-w-3xl px-6 py-12"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} /><Link href="/" className="sticky top-4 z-20 inline-flex rounded-full border border-[#e9e7e1] bg-[#f8f7f4]/95 px-4 py-2 text-xs text-[#8b5e49] shadow-sm backdrop-blur">← Baslog</Link><article className="mt-8"><div className="flex flex-wrap items-center gap-2">{categories.map((category) => <span key={category.id} className="rounded-full bg-[#f1f0eb] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#8b5e49]">{category.name}</span>)}<p className="text-xs uppercase tracking-wider text-[#bd6849]">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(post.publishedAt)}</p></div><h1 className="mt-3 font-serif text-4xl leading-tight">{post.title}</h1>{post.excerpt && <p className="mt-4 text-lg leading-7 text-[#77786e]">{post.excerpt}</p>}<div className="prose prose-stone mt-10 max-w-none [&_a]:pointer-events-auto [&_a]:cursor-pointer [&_a]:text-[#8b5e49] [&_a]:underline [&_a]:decoration-[#bd6849] [&_a:hover]:text-[#bd6849] [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1">{content ? renderNode(content, 0) : null}</div></article><ReactionControls slug={slug} initial={{ likes: 0, dislikes: 0, mine: null }} /></main>;
 }
