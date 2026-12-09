@@ -107,7 +107,8 @@ export function ArticleEditor({
   const coverInputRef = useRef<HTMLInputElement>(null);
   const inlineInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<ActionResult | null>(null);
-  const [redirectOnClose, setRedirectOnClose] = useState(false);
+  const [redirectTo, setRedirectTo] = useState<{ url: string; replace?: boolean } | null>(null);
+  const [refreshOnClose, setRefreshOnClose] = useState(false);
   const [stagedImages, setStagedImages] = useState<StagedImage[]>([]);
   const [coverToken, setCoverToken] = useState('');
   const [saving, setSaving] = useState(false);
@@ -322,7 +323,16 @@ export function ArticleEditor({
 
       const result = article ? await updateArticle(formData) : await createArticle(formData);
       if (result.success) {
-        setRedirectOnClose(true);
+        if (publish) {
+          setRedirectTo({ url: '/admin/artikel' });
+        } else if (!article && result.postId) {
+          setRedirectTo({ url: `/admin/artikel/${result.postId}`, replace: true });
+        } else {
+          for (const image of staged) URL.revokeObjectURL(image.previewUrl);
+          setStagedImages([]);
+          setCoverToken('');
+          setRefreshOnClose(true);
+        }
       }
       setNotice(result);
     } catch {
@@ -336,15 +346,24 @@ export function ArticleEditor({
   }
 
   function handleNoticeClose() {
-    const shouldRedirect = redirectOnClose;
+    const target = redirectTo;
+    const shouldRefresh = refreshOnClose;
+    setRedirectTo(null);
+    setRefreshOnClose(false);
     setNotice(null);
-    if (shouldRedirect) {
+    if (target) {
       for (const image of stagedImages) URL.revokeObjectURL(image.previewUrl);
-      router.push('/admin/artikel');
+      if (target.replace) {
+        router.replace(target.url);
+      } else {
+        router.push(target.url);
+      }
+    } else if (shouldRefresh) {
+      router.refresh();
     }
   }
 
-  const isBusy = saving || redirectOnClose;
+  const isBusy = saving || redirectTo !== null;
 
   return (
     <>

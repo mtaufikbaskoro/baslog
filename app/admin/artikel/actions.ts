@@ -90,15 +90,16 @@ function safeError(error: unknown) {
   return error instanceof Error && allowed.includes(error.message) ? error.message : null;
 }
 
-async function run(action: 'menambahkan' | 'memperbarui' | 'menghapus', work: () => Promise<void>, slugs: string[] = []): Promise<ActionResult> {
+async function run(action: 'menambahkan' | 'memperbarui' | 'menghapus', work: () => Promise<number | undefined | void>, slugs: string[] = []): Promise<ActionResult & { postId?: number }> {
   try {
     await requireAdmin();
-    await work();
+    const postId = await work();
     revalidatePath('/'); revalidatePath('/admin'); revalidatePath('/admin/artikel'); revalidatePath('/artikel'); revalidatePath('/cerita');
+    if (typeof postId === 'number') revalidatePath(`/admin/artikel/${postId}`);
     revalidateTag('sitemap', 'max');
     for (const slug of slugs) revalidatePath(`/cerita/${slug}`);
     const verb = action === 'menambahkan' ? 'ditambahkan' : action === 'menghapus' ? 'dihapus' : 'diperbarui';
-    return { success: true, message: `Artikel berhasil ${verb}.` };
+    return { success: true, message: `Artikel berhasil ${verb}.`, ...(typeof postId === 'number' ? { postId } : {}) };
   } catch (error) {
     const message = safeError(error);
     if (message) return { success: false, message };
@@ -175,6 +176,7 @@ async function persist(formData: FormData, postId?: number) {
       }
     }
   }
+  return savedPostId;
 }
 
 export async function createArticle(formData: FormData) {
@@ -188,7 +190,7 @@ export async function updateArticle(formData: FormData) {
   return run('memperbarui', async () => {
     const id = Number(formData.get('id'));
     if (!Number.isInteger(id) || id < 1) throw new Error('Artikel tidak ditemukan.');
-    await persist(formData, id);
+    return persist(formData, id);
   }, [newSlug, ...(old ? [old.slug] : [])]);
 }
 
