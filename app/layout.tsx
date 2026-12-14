@@ -24,12 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const isVercel = Boolean(process.env.VERCEL);
+
   return (
     <html
       lang="id"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}<Suspense fallback={null}><CookieConsent /></Suspense><Analytics /></body>
+      <body className="min-h-full flex flex-col">{children}<Suspense fallback={null}><CookieConsent /></Suspense>{isVercel && <Analytics />}</body>
     </html>
   );
 }
