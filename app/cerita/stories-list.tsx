@@ -13,7 +13,7 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date(date));
 }
 
-export default function StoriesList({ posts, categories, assetUrls }: { posts: Post[]; categories: Category[]; assetUrls: Record<string, string> }) {
+export default function StoriesList({ posts, categories, assetUrls, assetAlts }: { posts: Post[]; categories: Category[]; assetUrls: Record<string, string>; assetAlts?: Record<string, string> }) {
   const [query, setQuery] = useState('');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -35,9 +35,9 @@ export default function StoriesList({ posts, categories, assetUrls }: { posts: P
     {filtered.length ? <>
       <p className="mb-6 text-xs text-[#85867d]">{filtered.length} cerita</p>
       <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.slice(0, visibleCount).map((post) => <article key={post.id} className="group"><Link href={`/cerita/${post.slug}`} className="block">
+        {filtered.slice(0, visibleCount).map((post, index) => <article key={post.id} className="group"><Link href={`/cerita/${post.slug}`} className="block">
           <div className="relative mb-5 aspect-[1.42] overflow-hidden bg-[#e9dfd2]">
-            {post.coverAssetId && assetUrls[post.coverAssetId] ? <FadeImage fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} src={assetUrls[post.coverAssetId]} alt={post.title} className="object-cover transition duration-500 group-hover:scale-105" /> : post.featuredImage ? <FadeImage fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} src={`https://images.unsplash.com/${post.featuredImage}?auto=format&fit=crop&w=1200&q=85`} alt={post.title} className="object-cover transition duration-500 group-hover:scale-105" /> : <div className="absolute inset-0 bg-[#e9dfd2]" />}
+            {post.coverAssetId && assetUrls[post.coverAssetId] ? <FadeImage fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} loading={index < 3 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} src={assetUrls[post.coverAssetId]} alt={assetAlts?.[post.coverAssetId] || post.title} className="object-cover transition duration-500 group-hover:scale-105" /> : post.featuredImage ? <FadeImage fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" quality={75} loading={index < 3 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} src={`https://images.unsplash.com/${post.featuredImage}?auto=format&fit=crop&w=1200&q=85`} alt={post.title} className="object-cover transition duration-500 group-hover:scale-105" /> : <div className="absolute inset-0 bg-[#e9dfd2]" />}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-2 text-[9px] font-semibold tracking-[.16em] text-[#bd6849]"><span>CERITA</span><span className="text-[#b5b3aa]">·</span><time className="text-[#8b8b81]" dateTime={post.publishedAt ?? undefined}>{post.publishedAt ? formatDate(post.publishedAt) : ''}</time></div>
           {post.categoryIds.length > 0 && <div className="mb-2 flex flex-wrap gap-1.5">{post.categoryIds.map((id) => <span key={id} className="rounded-full bg-[#f1f0eb] px-2.5 py-1 text-[9px] font-medium text-[#8b5e49]">{categories.find((category) => category.id === id)?.name ?? 'Kategori'}</span>)}</div>}

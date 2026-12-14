@@ -127,7 +127,18 @@ export function getSiteMetadata(site: SiteModel = defaultSite, options?: { canon
       siteName: site.name,
       type: "website",
       locale: "id_ID",
-      ...(site.seo.ogImage ? { images: [site.seo.ogImage] } : {}),
+      ...(site.seo.ogImage
+        ? {
+            images: [
+              {
+                url: site.seo.ogImage,
+                width: 1200,
+                height: 630,
+                alt: site.seo.title,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",
@@ -135,6 +146,16 @@ export function getSiteMetadata(site: SiteModel = defaultSite, options?: { canon
       description: site.seo.description,
       ...(site.seo.ogImage ? { images: [site.seo.ogImage] } : {}),
     },
-    robots: { index: true, follow: true },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
   };
 }

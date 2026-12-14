@@ -3,7 +3,7 @@
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
-import NextImage from 'next/image';
+import FadeImage from '@/components/fade-image';
 import {
   AlignCenter,
   AlignLeft,
@@ -505,7 +505,7 @@ export function ArticleEditor({
       <fieldset>
         <legend className="mb-2 text-xs font-medium">Gambar sampul</legend>
         {coverPreviewUrl && (
-          <NextImage
+          <FadeImage
             data-cover-preview
             src={coverPreviewUrl}
             alt={cover?.altText ?? ''}
