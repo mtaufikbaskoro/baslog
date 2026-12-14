@@ -146,17 +146,17 @@ export function AdminSidebar({ postCount, userCount, userName }: AdminSidebarPro
 
   return (
     <>
-      {open && (
-        <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] lg:hidden"
-          onClick={close}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        className={`fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px] transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none lg:hidden ${
+          open ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'
+        }`}
+        onClick={close}
+        aria-hidden="true"
+      />
       <aside
         id="admin-sidebar-drawer"
-        className={`fixed inset-y-0 left-0 z-50 w-62 flex-col overflow-y-auto border-r border-[#e9ebed] bg-white px-5 py-7 lg:z-10 lg:flex ${
-          open ? 'flex shadow-xl' : 'hidden'
+        className={`fixed inset-y-0 left-0 z-50 flex w-62 flex-col overflow-y-auto border-r border-[#e9ebed] bg-white px-5 py-7 transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none lg:visible lg:z-10 lg:translate-x-0 lg:pointer-events-auto lg:shadow-none lg:transition-none ${
+          open ? 'visible translate-x-0 shadow-xl' : 'pointer-events-none invisible -translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between px-3">
